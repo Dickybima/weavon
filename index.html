@@ -62,6 +62,7 @@
       </div>
 
       <div class="scope-wrap" aria-hidden="true">
+       <div class="scope-float">
         <div class="scope">
           <div class="grid"></div>
           <div class="sweep"></div>
@@ -76,6 +77,7 @@
           <div><dt>Wind</dt><dd>NW 9 mph</dd></div>
           <p class="note">Sample readout</p>
         </dl>
+       </div>
       </div>
     </div>
   </header>
@@ -274,6 +276,7 @@
     // Progress line, nav hide/show, radar scope parallax: one rAF-throttled scroll handler
     const bar = document.querySelector('.progress i');
     const scope = document.querySelector('.scope');
+    const floatEl = document.querySelector('.scope-float');
     let lastY = scrollY, ticking = false;
     function onScroll() {
       const y = scrollY;
@@ -284,7 +287,10 @@
         const goingDown = y > lastY + 4, goingUp = y < lastY - 4;
         if (goingDown && y > 240 && !menu.classList.contains('open')) nav.classList.add('hide');
         else if (goingUp || y < 240) nav.classList.remove('hide');
-        if (y < innerHeight * 1.2) scope.style.transform = `translate3d(0, ${y * 0.18}px, 0) rotate(${y * 0.03}deg)`;
+        if (y < innerHeight * 1.2) {
+          floatEl.style.transform = `translate3d(0, ${y * 0.18}px, 0)`;
+          scope.style.transform = `rotate(${y * 0.03}deg)`;
+        }
         const r = statement.getBoundingClientRect();
         const p = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (innerHeight * 0.85 - innerHeight * 0.3 + r.height * 0.6)));
         const lit = Math.round(p * words.length);
