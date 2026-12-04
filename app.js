@@ -629,11 +629,15 @@ setInterval(() => { // refresh the radar frame list every 10 minutes
 // ---------- Start: ?q=city (from Home), #lat,lon,name (shared link), or the visitor's location ----------
 const hash = decodeURIComponent(location.hash.slice(1));
 const query = new URLSearchParams(location.search).get('q');
+const wantLocate = new URLSearchParams(location.search).get('locate') === '1'; // from Home "my location" button
 if (query) {
   input.value = query;
   geocode(query)
     .then((r) => (r.length ? choose(r[0]) : toast(`No results for "${query}"`)))
     .catch(() => toast('Search failed. Check your internet connection.'));
+} else if (wantLocate) {
+  history.replaceState(null, '', location.pathname);
+  locate();
 } else if (hash) {
   const [lat, lon, ...name] = hash.split(',');
   if (!isNaN(+lat) && !isNaN(+lon)) goTo(+lat, +lon, { name: name.join(',') || `${lat}, ${lon}`, sub: '' }, 10);

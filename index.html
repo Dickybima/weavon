@@ -139,10 +139,55 @@
     </div>
   </section>
 
+  <section class="cta-section">
+    <div class="wrap">
+      <div class="cta-card">
+        <h2 class="cta-title">Check the sky anywhere<br />in a few seconds.</h2>
+        <div class="cta-actions">
+          <a class="cta-btn primary" href="radar.html"><span class="cta-ico"><i data-icon="radar" data-size="16"></i></span>Open the radar agent</a>
+          <a class="cta-btn" href="radar.html?locate=1"><span class="cta-ico dark"><i data-icon="locate" data-size="16"></i></span>Weather at my location</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer class="footer">
-    <div class="wrap foot-inner">
-      <a class="logo" href="index.html"><i data-icon="logo" data-size="24"></i><span>Weavon</span></a>
-      <span class="mono muted">© 2026 Weavon</span>
+    <div class="wrap">
+      <div class="foot-top">
+        <div class="foot-brand">
+          <a class="logo" href="index.html"><i data-icon="logo" data-size="30"></i><span class="wordmark">WEAVON</span></a>
+          <p>Live rain radar and forecasts for any place on Earth, with real-time station readings across the United States. Free to use, no account needed.</p>
+          <div class="foot-badges">
+            <span class="foot-pill"><span class="live"></span>Radar refreshes every 10 min</span>
+          </div>
+        </div>
+        <nav class="foot-col" aria-label="Product">
+          <h4>Product</h4>
+          <a href="radar.html">Radar agent</a>
+          <a href="radar.html">US cities</a>
+          <a href="radar.html?locate=1">My location</a>
+        </nav>
+        <nav class="foot-col" aria-label="Project">
+          <h4>Project</h4>
+          <a href="#about">About</a>
+          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
+        </nav>
+        <nav class="foot-col" aria-label="Data">
+          <h4>Data</h4>
+          <a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener">National Weather Service</a>
+          <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>
+          <a href="https://www.rainviewer.com/api.html" target="_blank" rel="noopener">RainViewer</a>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>
+        </nav>
+      </div>
+      <div class="foot-bottom">
+        <p class="disclaimer">Weavon is an independent project and not an official weather service. Forecasts come from Open-Meteo, radar from RainViewer and US station readings from the National Weather Service. Data is provided as-is and may be delayed or inaccurate. For warnings and emergencies, follow your local official weather service.</p>
+        <div class="foot-meta">
+          <span>© 2026 Weavon</span>
+          <a href="#home" class="to-top" aria-label="Back to top">Back to top <i data-icon="arrow" data-size="14"></i></a>
+        </div>
+      </div>
     </div>
   </footer>
 
@@ -170,7 +215,7 @@
       // Groups that appear one item at a time
       const groups = [
         ['.prose p', 'reveal'], ['.rows li', 'reveal from-left'], ['.steps li', 'reveal'],
-        ['.sources tr', 'reveal'], ['#how .btn', 'reveal'], ['.sources + .muted', 'reveal'], ['.footer .wrap', 'reveal'],
+        ['.sources tr', 'reveal'], ['#how .btn', 'reveal'], ['.sources + .muted', 'reveal'], ['.cta-card', 'reveal'], ['.foot-top > *', 'reveal'], ['.foot-bottom', 'reveal'],
       ];
       groups.forEach(([sel, cls]) => document.querySelectorAll(sel).forEach((el, i) => {
         el.classList.add(...cls.split(' '));
