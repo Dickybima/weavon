@@ -35,20 +35,21 @@
     return `<svg class="ico ${extra}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI[name] || ''}</svg>`;
   }
 
-  // Brand mark: a soft radar dish
+  // Brand mark: radar scope on black, sweep in the accent color
   function logo(size = 30) {
     const id = 'lg' + Math.random().toString(36).slice(2, 7);
     return `<svg class="logo-mark" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true">
-      <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs>
-      <rect width="32" height="32" rx="10" fill="url(#${id})"/>
-      <circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
-      <circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
-      <path d="M16 16 L23 9 A9.9 9.9 0 0 1 25.9 16 Z" fill="#fff" fill-opacity=".85"/>
+      <defs><linearGradient id="${id}" x1="16" y1="16" x2="26" y2="8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#38bdf8" stop-opacity=".15"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+      <rect x=".5" y=".5" width="31" height="31" rx="9" fill="#0a0a0a" stroke="#2a2a2a"/>
+      <circle cx="16" cy="16" r="9.5" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.3"/>
+      <circle cx="16" cy="16" r="5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.3"/>
+      <path d="M16 16 L22.7 9.3 A9.5 9.5 0 0 1 25.5 16 Z" fill="url(#${id})"/>
+      <circle cx="21.5" cy="12.6" r="1.3" fill="#38bdf8"/>
       <circle cx="16" cy="16" r="1.6" fill="#fff"/></svg>`;
   }
 
   // ---- Weather illustrations (64x64) ----
-  const C = { sun: '#fbbf24', sunRay: '#f59e0b', moon: '#c7d2fe', cloud: '#e8eef7', cloudLine: '#9fb0c8', dark: '#94a3b8', darkLine: '#64748b', rain: '#3b82f6', snow: '#7dd3fc', bolt: '#f59e0b' };
+  const C = { sun: '#fbbf24', sunRay: '#f59e0b', moon: '#e5e7eb', cloud: '#e5e7eb', cloudLine: '#9ca3af', dark: '#6b7280', darkLine: '#9ca3af', rain: '#38bdf8', snow: '#bae6fd', bolt: '#facc15' };
   const sunG = (x, y, r) => `<g stroke="${C.sunRay}" stroke-width="2.6" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
     const rad = (a * Math.PI) / 180, r1 = r + 4, r2 = r + 8;
     return `<line x1="${(x + Math.cos(rad) * r1).toFixed(1)}" y1="${(y + Math.sin(rad) * r1).toFixed(1)}" x2="${(x + Math.cos(rad) * r2).toFixed(1)}" y2="${(y + Math.sin(rad) * r2).toFixed(1)}"/>`;

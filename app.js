@@ -17,7 +17,7 @@ const MONTH_FIRST = REGION === 'US';
 
 // ---------- Map (world view; jumps to the visitor if they already allowed location) ----------
 const map = L.map('map', { zoomControl: false, worldCopyJump: true, minZoom: 2 }).setView([20, 0], 2);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
   maxZoom: 19, subdomains: 'abcd',
   attribution: '&copy; OpenStreetMap contributors &copy; CARTO | Radar &copy; RainViewer | Weather &copy; Open-Meteo',
 }).addTo(map);
@@ -53,18 +53,13 @@ const WMO = {
 };
 const wmoText = (code) => WMO[code] || 'Unknown';
 
-// Background of the weather card follows the sky
+// A faint tint in the weather card hints at the sky (kept subtle on the black theme)
 function skyFor(code, isDay) {
-  if (!isDay) return 'linear-gradient(150deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%)';
+  if (!isDay) return 'rgba(129, 140, 248, .16)';
   return {
-    clear: 'linear-gradient(150deg, #38bdf8 0%, #3b82f6 60%, #6366f1 100%)',
-    partly: 'linear-gradient(150deg, #60a5fa 0%, #6366f1 100%)',
-    cloudy: 'linear-gradient(150deg, #64748b 0%, #7c8ba1 60%, #94a3b8 100%)',
-    fog: 'linear-gradient(150deg, #64748b 0%, #94a3b8 100%)',
-    drizzle: 'linear-gradient(150deg, #475569 0%, #3b82f6 100%)',
-    rain: 'linear-gradient(150deg, #334155 0%, #2563eb 100%)',
-    snow: 'linear-gradient(150deg, #38bdf8 0%, #818cf8 100%)',
-    storm: 'linear-gradient(150deg, #1e1b4b 0%, #475569 100%)',
+    clear: 'rgba(251, 191, 36, .16)', partly: 'rgba(56, 189, 248, .14)', cloudy: 'rgba(161, 161, 170, .12)',
+    fog: 'rgba(161, 161, 170, .12)', drizzle: 'rgba(56, 189, 248, .16)', rain: 'rgba(56, 189, 248, .2)',
+    snow: 'rgba(186, 230, 253, .16)', storm: 'rgba(250, 204, 21, .14)',
   }[window.Icons.kind(code)];
 }
 
@@ -205,7 +200,6 @@ async function showWeather(lat, lon, place) {
   currentPlace = { lat, lon, place };
   const reqId = ++wxRequest;
   panel.hidden = false;
-  panel.classList.add('plain');
   body.innerHTML = `<div class="loading">
       <div class="skel" style="height:190px"></div>
       <div class="skel" style="height:56px"></div><div class="skel" style="height:56px"></div>
@@ -227,7 +221,6 @@ async function showWeather(lat, lon, place) {
     const d = await res.json();
     if (reqId !== wxRequest) return; // a newer request has started
     body.innerHTML = renderWeather(d, place);
-    panel.classList.remove('plain');
   } catch {
     if (reqId !== wxRequest) return;
     body.innerHTML = `<div class="error">Could not load weather data for ${esc(place.name)}. Please try again.</div>`;
@@ -275,7 +268,7 @@ function renderWeather(d, place) {
     const left = ((mn - weekMin) / span) * 100;
     const width = Math.max(4, ((mx - mn) / span) * 100);
     return `<li class="day" title="${wmoText(d.daily.weather_code[i])}">
-      <span class="dname">${i === 0 ? 'Today' : `${dayNames[dt.getDay()]} <small style="color:var(--ink-3)">${md}</small>`}</span>
+      <span class="dname">${i === 0 ? 'Today' : `${dayNames[dt.getDay()]} <small>${md}</small>`}</span>
       ${wx(d.daily.weather_code[i], 1, 30)}
       <span class="pop">${p ? `${ui('droplet', 11)}${p}%` : ''}</span>
       <span class="range"><span class="lo">${Math.round(mn)}°</span><span class="bar"><i style="left:${left}%;width:${width}%"></i></span><span class="hi">${Math.round(mx)}°</span></span>
@@ -283,7 +276,7 @@ function renderWeather(d, place) {
   }).join('');
 
   return `
-    <div class="hero-card" style="--sky:${skyFor(c.weather_code, c.is_day)}">
+    <div class="hero-card" style="--tint:${skyFor(c.weather_code, c.is_day)}">
       <div class="place-name">${esc(place.name)}</div>
       <div class="place-sub">${place.sub ? esc(place.sub) + ' · ' : ''}Local time ${clock(c.time)} ${esc(tz)}</div>
       <div class="now">
@@ -357,7 +350,7 @@ function showFrame(i) {
   frameIdx = i;
   slider.value = i;
   const pct = frames.length > 1 ? (i / (frames.length - 1)) * 100 : 100;
-  slider.style.background = `linear-gradient(90deg, var(--accent) ${pct}%, #e2e8f0 ${pct}%)`;
+  slider.style.background = `linear-gradient(90deg, var(--accent) ${pct}%, #2a2a2a ${pct}%)`;
   const layer = layerFor(i);
   if (showBox.checked) {
     if (!map.hasLayer(layer)) layer.addTo(map);
