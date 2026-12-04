@@ -162,7 +162,8 @@ function choose(r) {
   list.hidden = true;
   input.value = r.name;
   input.blur();
-  goTo(r.latitude, r.longitude, { name: r.name, sub: placeLabel(r) }, 10);
+  goTo(r.latitude, r.longitude, { name: r.name, sub: placeLabel(r) }, 8);
+  playRadar();
 }
 
 // ---------- "My location" (browser GPS) ----------
@@ -186,6 +187,64 @@ function goTo(lat, lon, place, zoom) {
   showWeather(lat, lon, place);
   history.replaceState(null, '', `${location.pathname}#${lat.toFixed(4)},${lon.toFixed(4)},${encodeURIComponent(place.name)}`);
 }
+
+// ---------- Clickable US city labels (work like search suggestions) ----------
+// [name, state, lat, lon, tier, side]  tier 1 shows from zoom 3, tier 2 from zoom 5;
+// side 'left' puts the label on the left of its dot where neighbours would overlap
+const US_CITIES = [
+  ['New York', 'New York', 40.7128, -74.006, 1], ['Los Angeles', 'California', 34.0522, -118.2437, 1, 'left'],
+  ['Chicago', 'Illinois', 41.8781, -87.6298, 1], ['Houston', 'Texas', 29.7604, -95.3698, 1],
+  ['Phoenix', 'Arizona', 33.4484, -112.074, 1], ['Washington', 'District of Columbia', 38.9072, -77.0369, 1],
+  ['Miami', 'Florida', 25.7617, -80.1918, 1], ['Atlanta', 'Georgia', 33.749, -84.388, 1],
+  ['Seattle', 'Washington', 47.6062, -122.3321, 1], ['Denver', 'Colorado', 39.7392, -104.9903, 1],
+  ['Dallas', 'Texas', 32.7767, -96.797, 1], ['San Francisco', 'California', 37.7749, -122.4194, 1],
+  ['Boston', 'Massachusetts', 42.3601, -71.0589, 1], ['Minneapolis', 'Minnesota', 44.9778, -93.265, 1],
+  ['Anchorage', 'Alaska', 61.2181, -149.9003, 1], ['Honolulu', 'Hawaii', 21.3069, -157.8583, 1],
+  ['Philadelphia', 'Pennsylvania', 39.9526, -75.1652, 2], ['San Diego', 'California', 32.7157, -117.1611, 2],
+  ['Las Vegas', 'Nevada', 36.1699, -115.1398, 2], ['Salt Lake City', 'Utah', 40.7608, -111.891, 2],
+  ['Portland', 'Oregon', 45.5152, -122.6784, 2], ['Sacramento', 'California', 38.5816, -121.4944, 2, 'left'],
+  ['Kansas City', 'Missouri', 39.0997, -94.5786, 2], ['St. Louis', 'Missouri', 38.627, -90.1994, 2],
+  ['New Orleans', 'Louisiana', 29.9511, -90.0715, 2], ['Nashville', 'Tennessee', 36.1627, -86.7816, 2],
+  ['Memphis', 'Tennessee', 35.1495, -90.049, 2], ['Charlotte', 'North Carolina', 35.2271, -80.8431, 2, 'left'],
+  ['Raleigh', 'North Carolina', 35.7796, -78.6382, 2], ['Detroit', 'Michigan', 42.3314, -83.0458, 2],
+  ['Cleveland', 'Ohio', 41.4993, -81.6944, 2], ['Pittsburgh', 'Pennsylvania', 40.4406, -79.9959, 2],
+  ['Buffalo', 'New York', 42.8864, -78.8784, 2], ['Orlando', 'Florida', 28.5383, -81.3792, 2],
+  ['Tampa', 'Florida', 27.9506, -82.4572, 2, 'left'], ['San Antonio', 'Texas', 29.4241, -98.4936, 2, 'left'],
+  ['Austin', 'Texas', 30.2672, -97.7431, 2, 'left'], ['El Paso', 'Texas', 31.7619, -106.485, 2],
+  ['Oklahoma City', 'Oklahoma', 35.4676, -97.5164, 2, 'left'], ['Albuquerque', 'New Mexico', 35.0844, -106.6504, 2],
+  ['Tucson', 'Arizona', 32.2226, -110.9747, 2], ['Boise', 'Idaho', 43.615, -116.2023, 2],
+  ['Billings', 'Montana', 45.7833, -108.5007, 2], ['Cheyenne', 'Wyoming', 41.14, -104.8202, 2],
+  ['Fargo', 'North Dakota', 46.8772, -96.7898, 2], ['Omaha', 'Nebraska', 41.2565, -95.9345, 2],
+  ['Milwaukee', 'Wisconsin', 43.0389, -87.9065, 2], ['Indianapolis', 'Indiana', 39.7684, -86.1581, 2],
+  ['Little Rock', 'Arkansas', 34.7465, -92.2896, 2, 'left'], ['Jackson', 'Mississippi', 32.2988, -90.1848, 2],
+  ['Portland', 'Maine', 43.6591, -70.2568, 2], ['Juneau', 'Alaska', 58.3019, -134.4197, 2],
+];
+const cityLayer = L.layerGroup().addTo(map);
+const cityMarkers = US_CITIES.map(([name, state, lat, lon, tier, side]) => {
+  const m = L.marker([lat, lon], {
+    icon: L.divIcon({ className: 'city-label-wrap', html: `<span class="city-label t${tier}${side === 'left' ? ' left' : ''}"><i></i>${esc(name)}</span>`, iconSize: null }),
+    keyboard: true, title: `${name}, ${state}: show weather and play radar`, riseOnHover: true,
+  });
+  m.on('click', (e) => {
+    L.DomEvent.stopPropagation(e); // don't also trigger the "clicked a point on the map" handler
+    input.value = name;
+    goTo(lat, lon, { name, sub: `${state}, United States` }, 8);
+    marker.unbindTooltip(); // the city label already shows the name
+    playRadar();
+  });
+  return { m, tier };
+});
+// Fewer labels when zoomed out, none when zoomed far in (the base map has its own labels there)
+function updateCityLabels() {
+  const z = map.getZoom();
+  cityMarkers.forEach(({ m, tier }) => {
+    const show = z <= 9 && z >= (tier === 1 ? 3 : 5);
+    if (show && !cityLayer.hasLayer(m)) cityLayer.addLayer(m);
+    else if (!show && cityLayer.hasLayer(m)) cityLayer.removeLayer(m);
+  });
+}
+map.on('zoomend', updateCityLabels);
+updateCityLabels();
 
 map.on('click', (e) => {
   const { lat, lng } = e.latlng.wrap();
@@ -372,6 +431,11 @@ function setPlayIcon(playing) {
   playBtn.setAttribute('aria-label', playing ? 'Pause radar' : 'Play radar');
 }
 function stop() { clearInterval(playTimer); playTimer = null; setPlayIcon(false); }
+// Start the radar animation (used when a place is picked from search or a city label)
+function playRadar() {
+  if (!showBox.checked) { showBox.checked = true; showFrame(frameIdx); }
+  if (!playTimer) { setPlayIcon(true); playTimer = setInterval(() => showFrame(frameIdx + 1), 700); }
+}
 playBtn.onclick = () => {
   if (playTimer) return stop();
   setPlayIcon(true);

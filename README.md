@@ -14,6 +14,7 @@ Type a city name (e.g. **Washington**) and the agent flies the map straight to i
 - Hourly (24 h) and daily (7-day) forecast in the location's local time
 - Adapts to each visitor's browser settings: °F/mph/inches for US visitors, °C/km/h/mm for most other countries, plus a 12- or 24-hour clock and month/day or day/month dates. The °F/°C button overrides the units and the choice is remembered
 - Animated global rain radar (about the last 2 hours plus a short forecast)
+- Clickable labels for 52 US cities on the map (major cities from zoom 3, more from zoom 5). Clicking one flies there, opens its forecast and starts the radar animation, just like picking a search result
 - Click anywhere on the map to see the weather there
 - Shareable links: `radar.html#38.8951,-77.0364,Washington` (old `index.html#…` links redirect automatically)
 
