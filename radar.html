@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Weavon — World Weather Radar Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -11,30 +14,44 @@
   <div id="map"></div>
 
   <header class="topbar">
-    <a class="brand" href="index.html" title="Back to Home">🌦️ Weavon <span class="brand-sub">Radar Agent</span></a>
+    <a class="brand" href="index.html" title="Back to Home">
+      <i data-icon="logo" data-size="30"></i>
+      <span class="brand-text">Weavon<small>Radar Agent</small></span>
+    </a>
     <form id="search-form" class="search" autocomplete="off">
-      <input id="search-input" type="search" placeholder="Search a city… e.g. Washington, Chicago, Tokyo" aria-label="Search a city" />
-      <button type="submit" aria-label="Search">🔍</button>
+      <i data-icon="search" data-size="18"></i>
+      <input id="search-input" type="search" placeholder="Search any city in the world…" aria-label="Search a city" />
       <ul id="suggestions" class="suggestions" hidden></ul>
     </form>
-    <button id="locate-btn" class="pill" title="My location" aria-label="My location">📍</button>
-    <button id="unit-toggle" class="pill" aria-label="Toggle units">°F</button>
+    <button id="locate-btn" class="chip-btn" title="My location" aria-label="My location"><i data-icon="locate" data-size="19"></i></button>
+    <div class="units" role="group" aria-label="Units">
+      <button type="button" data-unit="imperial">°F</button>
+      <button type="button" data-unit="metric">°C</button>
+    </div>
   </header>
 
   <aside id="panel" class="panel" hidden>
-    <button id="panel-close" class="panel-close" aria-label="Close">×</button>
+    <button id="panel-close" class="panel-close" aria-label="Close"><i data-icon="close" data-size="18"></i></button>
     <div id="panel-body"></div>
   </aside>
 
   <div class="radar-controls">
-    <button id="radar-play" aria-label="Play radar">▶</button>
-    <input id="radar-slider" type="range" min="0" max="0" value="0" aria-label="Radar time" />
-    <span id="radar-time">Loading radar…</span>
-    <label class="radar-toggle"><input id="radar-show" type="checkbox" checked /> Radar</label>
+    <button id="radar-play" class="play" aria-label="Play radar"><i data-icon="play" data-size="16"></i></button>
+    <div class="timeline">
+      <input id="radar-slider" type="range" min="0" max="0" value="0" aria-label="Radar time" />
+      <div class="legend"><span>Light</span><i class="legend-bar"></i><span>Heavy</span></div>
+    </div>
+    <span id="radar-time" class="time-chip">Loading…</span>
+    <label class="switch" title="Show radar">
+      <input id="radar-show" type="checkbox" checked />
+      <span class="track"><span class="knob"></span></span>
+      <span class="switch-label">Radar</span>
+    </label>
   </div>
 
   <div id="toast" class="toast" hidden></div>
 
+  <script src="icons.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="app.js"></script>
 </body>

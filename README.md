@@ -9,7 +9,7 @@ Type a city name (e.g. **Washington**) and the agent flies the map straight to i
 ## Features
 - Worldwide city search with live suggestions (use ↑/↓ and Enter)
 - Map flies to the location and drops a marker
-- 📍 **My location** button (uses your browser's location). If a visitor has allowed location before, the site opens on their own weather automatically
+- **My location** button (uses your browser's location). If a visitor has allowed location before, the site opens on their own weather automatically
 - Current conditions: temperature, feels like, humidity, wind, gusts, precipitation, cloud cover, pressure, visibility, UV index, sunrise/sunset
 - Hourly (24 h) and daily (7-day) forecast in the location's local time
 - Adapts to each visitor's browser settings: °F/mph/inches for US visitors, °C/km/h/mm for most other countries, plus a 12- or 24-hour clock and month/day or day/month dates. The °F/°C button overrides the units and the choice is remembered
