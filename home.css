@@ -138,3 +138,43 @@ h1 { font-size: clamp(38px, 5.2vw, 60px); line-height: 1.04; letter-spacing: -.0
   .search button { padding: 11px 12px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+/* ---------- Scroll motion (only when html.motion is set) ---------- */
+.nav { transition: border-color .2s, transform .35s cubic-bezier(.2,.7,.2,1); }
+.nav.hide { transform: translateY(-100%); }
+.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none; }
+.progress i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+
+.motion .intro { opacity: 0; animation: introUp .9s cubic-bezier(.2,.7,.2,1) var(--d, 0ms) forwards; }
+.motion .intro-scope { opacity: 0; animation: introScope 1.2s cubic-bezier(.2,.7,.2,1) .35s forwards; }
+@keyframes introUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes introScope { from { opacity: 0; transform: scale(.94); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.scope { will-change: transform; }
+
+.motion .reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), transform .8s cubic-bezier(.2,.7,.2,1) var(--d, 0ms); }
+.motion .reveal.from-left { transform: translateX(-18px); }
+.motion .reveal.in { opacity: 1; transform: none; }
+
+.reveal-h .mask { display: block; overflow: hidden; padding-bottom: .08em; }
+.reveal-h .mask > span { display: inline-block; }
+.motion .reveal-h .mask > span { transform: translateY(110%); transition: transform .9s cubic-bezier(.2,.7,.2,1); }
+.motion .reveal-h.in .mask > span { transform: none; }
+
+/* Feature rows: the divider draws from left to right */
+.rows li { position: relative; border-bottom: none; }
+.rows li::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--border); transform-origin: left; }
+.motion .rows li::after { transform: scaleX(0); transition: transform 1.1s cubic-bezier(.2,.7,.2,1) calc(var(--d, 0ms) + 150ms); }
+.motion .rows li.in::after { transform: scaleX(1); }
+.rows li .ico { transition: transform .3s; }
+.rows li:hover .ico { transform: translateX(3px); }
+
+/* Steps: a short accent bar grows on top of each card */
+.steps li { position: relative; }
+.steps li::before { content: ""; position: absolute; top: 0; left: 24px; width: 36px; height: 2px; background: var(--accent); transform-origin: left; }
+.motion .steps li::before { transform: scaleX(0); transition: transform .7s cubic-bezier(.2,.7,.2,1) calc(var(--d, 0ms) + 300ms); }
+.motion .steps li.in::before { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav.hide { transform: none; }
+  .scope { transform: none !important; }
+}

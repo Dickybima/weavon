@@ -14,10 +14,13 @@
   <script>
     // Old shared links (index.html#lat,lon,name) now live on the agent page
     if (/^#-?\d/.test(location.hash)) location.replace('radar.html' + location.hash);
+    // Scroll animations only run when JS works and the visitor hasn't asked for reduced motion
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
   </script>
 </head>
 <body>
   <nav class="nav">
+    <div class="progress" aria-hidden="true"><i></i></div>
     <div class="wrap nav-inner">
       <a class="logo" href="index.html"><i data-icon="logo" data-size="30"></i><span>Weavon</span></a>
       <button class="menu-btn" aria-label="Open menu" aria-expanded="false"><i data-icon="menu" data-size="20"></i></button>
@@ -151,8 +154,53 @@
     menu.addEventListener('click', (e) => { if (e.target.closest('a')) menu.classList.remove('open'); });
 
     const nav = document.querySelector('.nav');
-    const onScroll = () => nav.classList.toggle('scrolled', scrollY > 8);
-    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    const motion = document.documentElement.classList.contains('motion');
+
+    // ---------- Scroll motion ----------
+    if (motion) {
+      // Hero items enter one after another on load
+      document.querySelectorAll('.hero-text > *').forEach((el, i) => { el.classList.add('intro'); el.style.setProperty('--d', `${120 + i * 110}ms`); });
+      document.querySelector('.scope-wrap').classList.add('intro-scope');
+
+      // Section titles slide up from behind a mask
+      document.querySelectorAll('.section h2').forEach((h) => {
+        h.innerHTML = `<span class="mask"><span>${h.innerHTML}</span></span>`;
+        h.classList.add('reveal-h');
+      });
+      // Groups that appear one item at a time
+      const groups = [
+        ['.prose p', 'reveal'], ['.rows li', 'reveal from-left'], ['.steps li', 'reveal'],
+        ['.sources tr', 'reveal'], ['#how .btn', 'reveal'], ['.sources + .muted', 'reveal'], ['.footer .wrap', 'reveal'],
+      ];
+      groups.forEach(([sel, cls]) => document.querySelectorAll(sel).forEach((el, i) => {
+        el.classList.add(...cls.split(' '));
+        el.style.setProperty('--d', `${i * 90}ms`);
+      }));
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+      document.querySelectorAll('.reveal, .reveal-h').forEach((el) => io.observe(el));
+    }
+
+    // Progress line, nav hide/show, radar scope parallax: one rAF-throttled scroll handler
+    const bar = document.querySelector('.progress i');
+    const scope = document.querySelector('.scope');
+    let lastY = scrollY, ticking = false;
+    function onScroll() {
+      const y = scrollY;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+      nav.classList.toggle('scrolled', y > 8);
+      if (motion) {
+        const goingDown = y > lastY + 4, goingUp = y < lastY - 4;
+        if (goingDown && y > 240 && !menu.classList.contains('open')) nav.classList.add('hide');
+        else if (goingUp || y < 240) nav.classList.remove('hide');
+        if (y < innerHeight * 1.2) scope.style.transform = `translate3d(0, ${y * 0.18}px, 0) rotate(${y * 0.03}deg)`;
+      }
+      lastY = y; ticking = false;
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+    onScroll();
 
     // Highlight the menu item of the section in view
     const links = [...document.querySelectorAll('.menu a[href^="#"]')];
