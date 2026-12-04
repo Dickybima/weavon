@@ -1,6 +1,10 @@
-# Weavon — World Weather Radar
+# Weavon — World Weather Radar Agent
 
-Type a city name (e.g. **Washington**) and the map flies straight to it and opens a weather details panel.
+Type a city name (e.g. **Washington**) and the agent flies the map straight to it, overlays live rain radar and opens a weather details panel.
+
+## Pages
+- `index.html` — **Home**: menu, project explanation (About, Features, How it works, Data sources) and a quick search box
+- `radar.html` — **Radar Agent**: the interactive world weather radar map. `radar.html?q=Washington` opens it straight on a city
 
 ## Features
 - Worldwide city search with live suggestions (use ↑/↓ and Enter)
@@ -11,7 +15,7 @@ Type a city name (e.g. **Washington**) and the map flies straight to it and open
 - Adapts to each visitor's browser settings: °F/mph/inches for US visitors, °C/km/h/mm for most other countries, plus a 12- or 24-hour clock and month/day or day/month dates. The °F/°C button overrides the units and the choice is remembered
 - Animated global rain radar (about the last 2 hours plus a short forecast)
 - Click anywhere on the map to see the weather there
-- Shareable links: `index.html#38.8951,-77.0364,Washington`
+- Shareable links: `radar.html#38.8951,-77.0364,Washington` (old `index.html#…` links redirect automatically)
 
 ## Running
 No build step and no API keys. Serve this folder with any static server:
@@ -20,7 +24,7 @@ No build step and no API keys. Serve this folder with any static server:
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. It can also be hosted on GitHub Pages, Netlify or Vercel.
+Then open http://localhost:8000 for the Home page. It can also be hosted on GitHub Pages, Netlify or Vercel.
 
 ## Data sources (free, no API key)
 - Map: [OpenStreetMap](https://www.openstreetmap.org) via [Leaflet](https://leafletjs.com)

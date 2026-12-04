@@ -1,0 +1,103 @@
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1c2430; line-height: 1.6; background: #fff; }
+a { color: #2563eb; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.narrow { max-width: 760px; }
+.center { text-align: center; margin-top: 36px; }
+.muted { color: #64748b; font-size: 14px; }
+
+/* Nav */
+.nav { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid #e5eaf1; }
+.nav-inner { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+.logo { font-weight: 800; font-size: 20px; color: #1c2430; text-decoration: none; }
+.menu { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; align-items: center; }
+.menu a { display: block; padding: 7px 12px; border-radius: 8px; color: #334155; text-decoration: none; font-size: 15px; }
+.menu a:hover { background: #f1f5f9; }
+.menu a.active { color: #2563eb; font-weight: 600; }
+.menu a.cta-sm { background: #2563eb; color: #fff; font-weight: 600; margin-left: 6px; }
+.menu a.cta-sm:hover { background: #1d4ed8; }
+.menu-btn { display: none; border: none; background: none; font-size: 24px; cursor: pointer; }
+
+/* Hero */
+.hero { background: linear-gradient(160deg, #0f1e3d 0%, #1e3a8a 55%, #2563eb 100%); color: #fff; padding: 72px 0 84px; }
+.hero-inner { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+.badge { display: inline-block; background: rgba(255,255,255,.14); padding: 5px 12px; border-radius: 99px; font-size: 13px; }
+h1 { font-size: 50px; line-height: 1.1; margin: 18px 0 16px; }
+.hl { color: #7dd3fc; }
+.lead { font-size: 18px; color: #dbe5ff; max-width: 540px; }
+.hero-search { display: flex; margin-top: 26px; max-width: 500px; background: #fff; border-radius: 12px; padding: 5px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.hero-search input { flex: 1; border: none; outline: none; font-size: 16px; padding: 10px 12px; min-width: 0; }
+.hero-search button { border: none; background: #2563eb; color: #fff; font-size: 15px; font-weight: 600; padding: 0 18px; border-radius: 9px; cursor: pointer; }
+.hero-search button:hover { background: #1d4ed8; }
+.hint { font-size: 14px; color: #b9c8ef; }
+.hint a { color: #fff; }
+
+.hero-visual { position: relative; display: flex; justify-content: center; }
+.radar {
+  position: relative; width: 340px; height: 340px; border-radius: 50%; overflow: hidden;
+  background:
+    repeating-radial-gradient(circle, transparent 0 54px, rgba(125,211,252,.25) 55px 56px),
+    linear-gradient(rgba(125,211,252,.2), rgba(125,211,252,.2)) center/1px 100% no-repeat,
+    linear-gradient(rgba(125,211,252,.2), rgba(125,211,252,.2)) center/100% 1px no-repeat,
+    radial-gradient(circle, #10306b, #0b1d40);
+  border: 2px solid rgba(125,211,252,.4);
+}
+.sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(125,211,252,.45), transparent 70deg); animation: spin 4s linear infinite; }
+.blip { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #34d399; box-shadow: 0 0 12px #34d399; animation: pulse 2.4s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+.card { position: absolute; right: 0; bottom: -18px; background: #fff; color: #1c2430; border-radius: 14px; padding: 14px 18px; box-shadow: 0 12px 30px rgba(0,0,0,.3); min-width: 200px; }
+.card-city { font-weight: 700; }
+.card-row { display: flex; align-items: center; gap: 8px; }
+.card-icon { font-size: 34px; }
+.card-temp { font-size: 30px; font-weight: 800; }
+.card-desc { font-size: 13px; color: #475569; }
+.card-note { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+
+/* Sections */
+.section { padding: 72px 0; }
+.section.alt { background: #f6f8fc; }
+h2 { font-size: 32px; margin: 0 0 20px; text-align: center; }
+.narrow h2 { text-align: left; }
+.section p { font-size: 17px; }
+
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 28px; }
+.feature { background: #fff; border: 1px solid #e5eaf1; border-radius: 14px; padding: 22px; }
+.feature h3 { margin: 10px 0 6px; font-size: 18px; }
+.feature p { margin: 0; font-size: 15px; color: #475569; }
+.f-icon { font-size: 30px; }
+
+.steps { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: none; }
+.steps li { text-align: center; padding: 10px; }
+.steps span { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #2563eb; color: #fff; font-weight: 700; font-size: 18px; }
+.steps h3 { margin: 12px 0 4px; font-size: 18px; }
+.steps p { margin: 0; font-size: 15px; color: #475569; }
+.cta { display: inline-block; background: #2563eb; color: #fff; text-decoration: none; font-weight: 600; padding: 13px 26px; border-radius: 10px; font-size: 16px; }
+.cta:hover { background: #1d4ed8; }
+
+.sources { padding-left: 20px; font-size: 17px; }
+.sources li { margin: 6px 0; }
+
+.footer { background: #0f1e3d; color: #b9c8ef; padding: 22px 0; font-size: 14px; text-align: center; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-visual { margin-top: 10px; }
+  .features { grid-template-columns: 1fr 1fr; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  h1 { font-size: 40px; }
+}
+@media (max-width: 760px) {
+  .menu-btn { display: block; }
+  .menu { display: none; position: absolute; top: 62px; left: 0; right: 0; flex-direction: column; align-items: stretch; background: #fff; padding: 10px 16px 16px; border-bottom: 1px solid #e5eaf1; gap: 2px; }
+  .menu.open { display: flex; }
+  .menu a.cta-sm { margin: 6px 0 0; text-align: center; }
+}
+@media (max-width: 560px) {
+  .features, .steps { grid-template-columns: 1fr; }
+  .radar { width: 260px; height: 260px; }
+  .card { right: auto; left: 0; }
+  h1 { font-size: 34px; }
+}

@@ -1,4 +1,4 @@
-// Weavon — World Weather Radar
+// Weavon — World Weather Radar Agent
 // Map: Leaflet + OpenStreetMap | Radar: RainViewer | Geocoding & weather: Open-Meteo
 // All services are free and need no API key.
 
@@ -174,7 +174,7 @@ function goTo(lat, lon, place, zoom) {
   else marker = L.marker([lat, lon]).addTo(map);
   marker.bindTooltip(place.name).openTooltip();
   showWeather(lat, lon, place);
-  history.replaceState(null, '', `#${lat.toFixed(4)},${lon.toFixed(4)},${encodeURIComponent(place.name)}`);
+  history.replaceState(null, '', `${location.pathname}#${lat.toFixed(4)},${lon.toFixed(4)},${encodeURIComponent(place.name)}`);
 }
 
 map.on('click', (e) => {
@@ -355,7 +355,13 @@ setInterval(() => { // refresh the radar frame list every 10 minutes
 
 // ---------- Open a location from the URL (#lat,lon,name) so links can be shared ----------
 const hash = decodeURIComponent(location.hash.slice(1));
-if (hash) {
+const query = new URLSearchParams(location.search).get('q'); // from the Home page search box
+if (query) {
+  input.value = query;
+  geocode(query)
+    .then((r) => (r.length ? choose(r[0]) : toast(`No results for "${query}"`)))
+    .catch(() => toast('Search failed. Check your internet connection.'));
+} else if (hash) {
   const [lat, lon, ...name] = hash.split(',');
   if (!isNaN(+lat) && !isNaN(+lon)) goTo(+lat, +lon, { name: name.join(',') || `${lat}, ${lon}`, sub: '' }, 10);
 } else if (navigator.permissions) {

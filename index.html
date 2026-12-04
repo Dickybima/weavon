@@ -3,39 +3,138 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Weavon — World Weather Radar</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css" />
+  <title>Weavon — World Weather Radar Agent</title>
+  <meta name="description" content="Weavon is a free world weather radar agent: type any city and instantly see live rain radar and a detailed forecast." />
+  <link rel="stylesheet" href="home.css" />
+  <script>
+    // Old shared links (index.html#lat,lon,name) now live on the agent page
+    if (/^#-?\d/.test(location.hash)) location.replace('radar.html' + location.hash);
+  </script>
 </head>
 <body>
-  <div id="map"></div>
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="logo" href="index.html">🌦️ Weavon</a>
+      <button class="menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
+      <ul class="menu">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#data">Data sources</a></li>
+        <li><a href="radar.html" class="cta-sm">Open Radar Agent →</a></li>
+      </ul>
+    </div>
+  </nav>
 
-  <header class="topbar">
-    <div class="brand">🌦️ Weavon</div>
-    <form id="search-form" class="search" autocomplete="off">
-      <input id="search-input" type="search" placeholder="Search a city… e.g. Washington, Chicago, Tokyo" aria-label="Search a city" />
-      <button type="submit" aria-label="Search">🔍</button>
-      <ul id="suggestions" class="suggestions" hidden></ul>
-    </form>
-    <button id="locate-btn" class="pill" title="My location" aria-label="My location">📍</button>
-    <button id="unit-toggle" class="pill" aria-label="Toggle units">°F</button>
+  <header id="home" class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <span class="badge">Free · No sign-up · Worldwide</span>
+        <h1>Your world weather <span class="hl">radar agent</span></h1>
+        <p class="lead">
+          Type any city on Earth and Weavon flies straight there on the map: live rain radar,
+          current conditions and a 7-day forecast, all in one place.
+        </p>
+        <form class="hero-search" action="radar.html" method="get">
+          <input name="q" type="search" placeholder="Try: Washington, London, Tokyo…" aria-label="City name" required />
+          <button type="submit">Check weather</button>
+        </form>
+        <p class="hint">Or <a href="radar.html">open the radar map</a> and explore.</p>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="radar">
+          <div class="sweep"></div>
+          <span class="blip" style="top:28%;left:62%"></span>
+          <span class="blip" style="top:58%;left:30%;animation-delay:.8s"></span>
+          <span class="blip" style="top:70%;left:66%;animation-delay:1.6s"></span>
+        </div>
+        <div class="card">
+          <div class="card-city">Washington</div>
+          <div class="card-row"><span class="card-icon">🌦️</span><span class="card-temp">48°F</span></div>
+          <div class="card-desc">Light rain · Wind NW 9 mph</div>
+          <div class="card-note">Example preview</div>
+        </div>
+      </div>
+    </div>
   </header>
 
-  <aside id="panel" class="panel" hidden>
-    <button id="panel-close" class="panel-close" aria-label="Close">×</button>
-    <div id="panel-body"></div>
-  </aside>
+  <section id="about" class="section">
+    <div class="wrap narrow">
+      <h2>About the project</h2>
+      <p>
+        <b>Weavon</b> is a web app that acts as a <b>weather radar agent for the whole world</b>.
+        Instead of digging through menus, you just tell it a place and it does the rest: it finds the
+        location, moves the map there, overlays the latest precipitation radar and pulls a full
+        forecast for that exact spot.
+      </p>
+      <p>
+        It is built for everyone, wherever they are. Units, clock style and date format adapt to each
+        visitor's browser (°F and mph in the US, °C and km/h in most other countries), and you can
+        switch at any time. Everything runs in the browser using free, open weather services:
+        no accounts, no API keys, no tracking.
+      </p>
+    </div>
+  </section>
 
-  <div class="radar-controls">
-    <button id="radar-play" aria-label="Play radar">▶</button>
-    <input id="radar-slider" type="range" min="0" max="0" value="0" aria-label="Radar time" />
-    <span id="radar-time">Loading radar…</span>
-    <label class="radar-toggle"><input id="radar-show" type="checkbox" checked /> Radar</label>
-  </div>
+  <section id="features" class="section alt">
+    <div class="wrap">
+      <h2>Features</h2>
+      <div class="features">
+        <div class="feature"><div class="f-icon">🔍</div><h3>Search any city</h3><p>Live suggestions for cities worldwide. Pick one and the map flies straight to it.</p></div>
+        <div class="feature"><div class="f-icon">🛰️</div><h3>Live rain radar</h3><p>Global precipitation radar with a timeline you can play: the last ~2 hours plus a short nowcast.</p></div>
+        <div class="feature"><div class="f-icon">🌡️</div><h3>Detailed conditions</h3><p>Temperature, feels-like, humidity, wind and gusts, pressure, visibility, UV, sunrise and sunset.</p></div>
+        <div class="feature"><div class="f-icon">📅</div><h3>Hourly &amp; 7-day forecast</h3><p>The next 24 hours and the coming week, shown in the location's own local time.</p></div>
+        <div class="feature"><div class="f-icon">📍</div><h3>My location</h3><p>One tap to see the weather where you are, or click any point on the map.</p></div>
+        <div class="feature"><div class="f-icon">🔗</div><h3>Shareable links</h3><p>Every place you look up gets its own link you can send to friends.</p></div>
+      </div>
+    </div>
+  </section>
 
-  <div id="toast" class="toast" hidden></div>
+  <section id="how" class="section">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><span>1</span><h3>You ask</h3><p>Type a city, use your location, or click the map.</p></li>
+        <li><span>2</span><h3>The agent finds it</h3><p>The name is turned into coordinates and the map flies there.</p></li>
+        <li><span>3</span><h3>It gathers the data</h3><p>Latest radar frames and the forecast for that exact point are fetched.</p></li>
+        <li><span>4</span><h3>You get the answer</h3><p>Radar on the map, full details in the side panel, updated every 10 minutes.</p></li>
+      </ol>
+      <div class="center"><a class="cta" href="radar.html">Open the Radar Agent →</a></div>
+    </div>
+  </section>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js"></script>
+  <section id="data" class="section alt">
+    <div class="wrap narrow">
+      <h2>Data sources</h2>
+      <ul class="sources">
+        <li><b>Map:</b> <a href="https://www.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a> contributors, displayed with <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a></li>
+        <li><b>Radar:</b> <a href="https://www.rainviewer.com/api.html" target="_blank" rel="noopener">RainViewer</a></li>
+        <li><b>City search &amp; forecasts:</b> <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></li>
+      </ul>
+      <p class="muted">Weather data is provided as-is for general information. For severe weather, always follow your local official weather service.</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="wrap">© 2026 Weavon · World Weather Radar Agent</div>
+  </footer>
+
+  <script>
+    // Mobile menu
+    const btn = document.querySelector('.menu-btn');
+    const menu = document.querySelector('.menu');
+    btn.onclick = () => { const open = menu.classList.toggle('open'); btn.setAttribute('aria-expanded', open); };
+    menu.addEventListener('click', (e) => { if (e.target.tagName === 'A') menu.classList.remove('open'); });
+
+    // Highlight the menu item of the section in view
+    const links = [...document.querySelectorAll('.menu a[href^="#"]')];
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) links.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('header[id], section[id]').forEach((s) => obs.observe(s));
+  </script>
 </body>
 </html>
