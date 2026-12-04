@@ -147,3 +147,6 @@ input[type=range]::-moz-range-thumb { width: 10px; height: 10px; border-radius: 
 }
 @media (max-width: 400px) { .chip-btn { width: 42px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Dark base map: invert the light OpenStreetMap tiles and tone them down to neutral grey */
+.basemap { filter: invert(1) hue-rotate(180deg) saturate(.15) brightness(.78) contrast(1.1); }

@@ -1,5 +1,5 @@
 // Weavon — World Weather Radar Agent
-// Map: Leaflet + OpenStreetMap/CARTO | Radar: RainViewer | Geocoding & weather: Open-Meteo
+// Map: Leaflet + OpenStreetMap | Radar: RainViewer | Geocoding & weather: Open-Meteo
 // All services are free and need no API key.
 
 const GEO_URL = 'https://geocoding-api.open-meteo.com/v1/search';
@@ -17,9 +17,11 @@ const MONTH_FIRST = REGION === 'US';
 
 // ---------- Map (world view; jumps to the visitor if they already allowed location) ----------
 const map = L.map('map', { zoomControl: false, worldCopyJump: true, minZoom: 2 }).setView([20, 0], 2);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-  maxZoom: 19, subdomains: 'abcd',
-  attribution: '&copy; OpenStreetMap contributors &copy; CARTO | Radar &copy; RainViewer | Weather &copy; Open-Meteo',
+// Standard OpenStreetMap tiles (no API key). They are light, so CSS turns them dark
+// (see .basemap in style.css); only the base map is filtered, not the radar.
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, className: 'basemap',
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Radar &copy; RainViewer | Weather &copy; Open-Meteo',
 }).addTo(map);
 L.control.zoom({ position: 'bottomright' }).addTo(map);
 
