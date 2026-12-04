@@ -192,20 +192,28 @@ h1 em, h2 em { font-size: 1.08em; line-height: 0; color: #fff; }
 
 /* Footer */
 .footer { border-top: 1px solid var(--border); padding: 64px 0 36px; }
-.foot-top { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.2fr; gap: 40px; }
+.foot-top { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 40px 32px; }
 .foot-brand p { margin: 18px 0 20px; max-width: 40ch; color: var(--muted); font-size: 15px; }
 .wordmark { font-weight: 600; font-size: 15px; letter-spacing: .28em; }
 .foot-col { display: flex; flex-direction: column; gap: 12px; }
-.foot-col h4 { margin: 4px 0 6px; font-size: 13px; font-weight: 500; color: var(--dim); }
+.foot-col h4 { display: flex; align-items: center; gap: 8px; height: 22px; margin: 4px 0 6px; font-size: 13px; font-weight: 500; color: var(--dim); }
+.live-tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border: 1px solid #1f3a2a; border-radius: 999px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #4ade80; }
+.live-tag::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #4ade80; animation: blink 2.4s ease-in-out infinite; }
+.foot-meta a { color: var(--muted); text-decoration: none; }
+.foot-meta a:hover { color: var(--text); }
 .foot-col a { color: var(--muted); text-decoration: none; font-size: 15px; transition: color .15s; width: fit-content; }
 .foot-col a:hover { color: var(--text); }
 .foot-bottom { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--border); }
 .disclaimer { margin: 0; max-width: 92ch; font-size: 12.5px; line-height: 1.6; color: var(--dim); }
-.foot-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; font-size: 13px; color: var(--dim); }
+.foot-meta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-top: 22px; font-size: 13px; color: var(--dim); }
 .to-top { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; }
 .to-top .ico { transform: rotate(-90deg); transition: transform .2s; }
 .to-top:hover { color: var(--text); }
 .to-top:hover .ico { transform: rotate(-90deg) translateX(2px); }
+@media (max-width: 1080px) {
+  .foot-top { grid-template-columns: repeat(4, 1fr); }
+  .foot-brand { grid-column: 1 / -1; }
+}
 @media (max-width: 900px) {
   .foot-top { grid-template-columns: 1fr 1fr; }
   .foot-brand { grid-column: 1 / -1; }
@@ -318,3 +326,25 @@ h1 em, h2 em { font-size: 1.08em; line-height: 0; color: #fff; }
   .scope { transform: none !important; }
   .marquee { overflow-x: auto; }
 }
+
+/* ---------- Text pages (privacy, terms) ---------- */
+.doc { padding: 72px 0 112px; }
+.doc .wrap { max-width: 760px; }
+.doc-back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 40px; color: var(--muted); text-decoration: none; font-size: 14px; }
+.doc-back .ico { transform: rotate(180deg); transition: transform .2s; }
+.doc-back:hover { color: var(--text); }
+.doc-back:hover .ico { transform: rotate(180deg) translateX(3px); }
+.doc h1 { font-size: clamp(44px, 7vw, 80px); line-height: .98; letter-spacing: -.05em; font-weight: 600; }
+.doc .updated { margin: 18px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--dim); }
+.doc .intro { margin: 40px 0 0; font-size: 21px; line-height: 1.5; letter-spacing: -.015em; color: var(--text); }
+.doc h2 { margin: 56px 0 14px; padding-top: 16px; border-top: 1px solid var(--border-2); font-size: 24px; line-height: 1.2; letter-spacing: -.03em; font-weight: 500; }
+.doc p, .doc li { color: var(--muted); font-size: 16.5px; line-height: 1.7; }
+.doc p { margin: 0 0 14px; }
+.doc ul { margin: 0 0 14px; padding-left: 20px; }
+.doc li { margin-bottom: 8px; }
+.doc li::marker { color: var(--accent); }
+.doc strong { color: var(--text); font-weight: 500; }
+.doc a { text-decoration-color: var(--dim); }
+.doc a:hover { text-decoration-color: var(--accent); }
+@media (max-width: 520px) { .doc { padding: 48px 0 80px; } .doc .intro { font-size: 18px; } }
+code { font-family: var(--mono); font-size: .88em; padding: 2px 6px; border-radius: 6px; background: #161616; border: 1px solid var(--border); color: var(--text); }

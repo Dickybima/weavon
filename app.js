@@ -369,8 +369,10 @@ async function loadCityObs() {
 
 cityList.addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-i]');
-  if (!btn) return;
-  const i = +btn.dataset.i;
+  if (btn) pickCity(+btn.dataset.i);
+});
+// Select a row of the US table: fly there with its own NWS station and start the radar
+function pickCity(i) {
   const [name, state, lat, lon, id] = US_CITIES[i];
   activeCity = i;
   renderCities();
@@ -378,7 +380,7 @@ cityList.addEventListener('click', (e) => {
   goTo(lat, lon, { name, sub: `${state}, United States`, station: { id, name: id } }, 8);
   playRadar();
   if (matchMedia('(max-width: 720px)').matches) cityPanel.classList.remove('open');
-});
+}
 cityFilter.addEventListener('input', renderCities);
 document.getElementById('cities-btn').onclick = () => cityPanel.classList.toggle('open');
 document.getElementById('cities-close').onclick = () => cityPanel.classList.remove('open');
@@ -627,13 +629,29 @@ setInterval(() => { // refresh the radar frame list every 10 minutes
 }, 10 * 60 * 1000);
 
 // ---------- Start: ?q=city (from Home), #lat,lon,name (shared link), or the visitor's location ----------
+// Links from the Home footer: ?us=City (a row of the US table), ?cities=1 (open the table), ?search=1 (focus search)
 const hash = decodeURIComponent(location.hash.slice(1));
-const query = new URLSearchParams(location.search).get('q');
-const wantLocate = new URLSearchParams(location.search).get('locate') === '1'; // from Home "my location" button
-if (query) {
-  input.value = query;
-  geocode(query)
-    .then((r) => (r.length ? choose(r[0]) : toast(`No results for "${query}"`)))
+const urlParams = new URLSearchParams(location.search);
+const query = urlParams.get('q');
+const wantLocate = urlParams.get('locate') === '1'; // from Home "my location" button
+const usCity = (urlParams.get('us') || '').toLowerCase();
+const usIndex = usCity ? US_CITIES.findIndex(([name]) => name.toLowerCase() === usCity) : -1;
+if (urlParams.get('cities') === '1') {
+  history.replaceState(null, '', location.pathname);
+  cityPanel.classList.add('open');
+  if (!matchMedia('(pointer: coarse)').matches) cityFilter.focus();
+}
+if (urlParams.get('search') === '1') {
+  history.replaceState(null, '', location.pathname);
+  input.focus();
+}
+if (usIndex >= 0) {
+  pickCity(usIndex);
+} else if (query || usCity) {
+  const q = query || urlParams.get('us');
+  input.value = q;
+  geocode(q)
+    .then((r) => (r.length ? choose(r[0]) : toast(`No results for "${q}"`)))
     .catch(() => toast('Search failed. Check your internet connection.'));
 } else if (wantLocate) {
   history.replaceState(null, '', location.pathname);

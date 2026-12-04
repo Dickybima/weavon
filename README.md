@@ -5,6 +5,9 @@ Type a city name (e.g. **Washington**) and the agent flies the map straight to i
 ## Pages
 - `index.html` — **Home**: menu, project explanation (About, Features, How it works, Data sources) and a quick search box
 - `radar.html` — **Radar Agent**: the interactive world weather radar map. `radar.html?q=Washington` opens it straight on a city
+  - `?us=Las Vegas` opens a city from the US table with its live NWS station
+  - `?cities=1` opens the US cities table, `?search=1` focuses the search box, `?locate=1` uses your location
+- `privacy.html`, `terms.html` — Privacy and Terms of use
 
 ## Features
 - Worldwide city search with live suggestions (use ↑/↓ and Enter)

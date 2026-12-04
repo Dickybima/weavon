@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy — Weavon</title>
+  <meta name="description" content="How Weavon handles your data: no accounts, no cookies, no tracking." />
+  <meta name="theme-color" content="#0a0a0a" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" />
+  <link rel="stylesheet" href="home.css" />
+</head>
+<body>
+  <nav class="nav scrolled">
+    <div class="wrap nav-inner">
+      <a class="logo" href="index.html"><i data-icon="logo" data-size="30"></i><span>Weavon</span></a>
+      <ul class="menu" style="display:flex;position:static;flex-direction:row;padding:0;border:0;background:none">
+        <li><a href="radar.html" class="nav-cta">Open the agent</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="doc">
+    <div class="wrap">
+      <a class="doc-back" href="index.html"><i data-icon="arrow" data-size="16"></i> Back to Home</a>
+      <h1>Privacy</h1>
+      <p class="updated mono">Last updated December 4, 2026</p>
+      <p class="intro">Weavon has no accounts, no cookies and no analytics. It does not collect or store anything about you. This page explains exactly what happens when you use it.</p>
+
+      <h2>What Weavon stores</h2>
+      <p>One setting, in your own browser: your choice between °F and °C, saved in local storage under the name <code>weavon-units</code>. It never leaves your device. Clear your browser's site data to remove it.</p>
+      <p>There is no server-side database, no sign-in and no tracking script on any page.</p>
+
+      <h2>Your location</h2>
+      <p>Weavon only asks for your location when you press the location button or open "Weather at my location". Your browser shows its own permission prompt first, and you can say no.</p>
+      <ul>
+        <li>If you allow it, your coordinates are used in your browser to center the map and to request the weather for that point.</li>
+        <li>If you already allowed location for this site before, the agent uses it again when it opens, without a new prompt. You can revoke this at any time in your browser's site settings.</li>
+        <li>The place you are looking at is written into the page address (for example <code>radar.html#38.9,-77.04,Washington</code>) so you can share it. That address stays in your browser unless you copy and send it yourself.</li>
+      </ul>
+
+      <h2>Services your browser contacts</h2>
+      <p>To show weather and maps, your browser loads data directly from these providers. Like any website, they receive your IP address and the request itself (for example the coordinates or city name you asked about), and each handles it under its own privacy policy.</p>
+      <ul>
+        <li><strong>Open-Meteo</strong> for city search and forecasts. <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Terms and privacy</a></li>
+        <li><strong>National Weather Service</strong> (api.weather.gov) for live station readings, only for places in the United States. <a href="https://www.weather.gov/privacy" target="_blank" rel="noopener">Privacy policy</a></li>
+        <li><strong>RainViewer</strong> for radar images. <a href="https://www.rainviewer.com/privacy.html" target="_blank" rel="noopener">Privacy policy</a></li>
+        <li><strong>OpenStreetMap</strong> for the base map tiles. <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">Privacy policy</a></li>
+        <li><strong>Google Fonts</strong> for the typefaces and <strong>unpkg</strong> for the Leaflet map library.</li>
+      </ul>
+      <p>The site itself is hosted on Vercel, which keeps standard server logs (such as IP address and pages requested) to operate and protect the service.</p>
+
+      <h2>Changes</h2>
+      <p>If Weavon ever starts storing or sharing anything new, this page will say so first, with a new date at the top.</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="foot-meta" style="margin-top:0">
+        <span>© 2026 Weavon · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span>
+        <a href="radar.html" class="to-top">Open the radar agent <i data-icon="arrow" data-size="14"></i></a>
+      </div>
+    </div>
+  </footer>
+  <script src="icons.js"></script>
+</body>
+</html>
