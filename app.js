@@ -5,10 +5,16 @@
 const GEO_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const WX_URL = 'https://api.open-meteo.com/v1/forecast';
 const RADAR_URL = 'https://api.rainviewer.com/public/weather-maps.json';
-const HOME_COUNTRY = 'US'; // results from this country are listed first
+// ---------- Visitor's locale (decides default units, 12/24h clock and date order) ----------
+const LOCALE = (navigator.languages && navigator.languages[0]) || navigator.language || 'en-US';
+let REGION = '';
+try { REGION = new Intl.Locale(LOCALE).maximize().region || ''; } catch { /* old browser */ }
+const IMPERIAL_REGIONS = ['US', 'LR', 'MM']; // countries that use °F / mph
+const USE_12H = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric' }).resolvedOptions().hour12 ?? false;
+const MONTH_FIRST = REGION === 'US';
 
-// ---------- Map (starts over the contiguous USA) ----------
-const map = L.map('map', { zoomControl: false, worldCopyJump: true }).setView([39.5, -98.35], 4);
+// ---------- Map (world view; jumps to the visitor if they already allowed location) ----------
+const map = L.map('map', { zoomControl: false, worldCopyJump: true }).setView([20, 0], 2);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 18,
   attribution: '&copy; OpenStreetMap contributors | Radar &copy; RainViewer | Weather &copy; Open-Meteo',
@@ -18,8 +24,9 @@ L.control.zoom({ position: 'bottomright' }).addTo(map);
 let marker = null;
 let currentPlace = null; // { lat, lon, place } of the location shown in the panel
 
-// ---------- Units (US imperial by default, saved in the browser) ----------
-let metric = localStorage.getItem('weavon-units') === 'metric';
+// ---------- Units (default from the visitor's country, choice saved in the browser) ----------
+const savedUnits = localStorage.getItem('weavon-units');
+let metric = savedUnits ? savedUnits === 'metric' : !IMPERIAL_REGIONS.includes(REGION);
 const unitBtn = document.getElementById('unit-toggle');
 function updateUnitBtn() { unitBtn.textContent = metric ? '°C' : '°F'; unitBtn.title = metric ? 'Switch to °F' : 'Switch to °C'; }
 updateUnitBtn();
@@ -50,10 +57,10 @@ function wmo(code, isDay = 1) {
 function windDir(deg) {
   return ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(deg / 45) % 8];
 }
-// "2026-12-04T07:45" -> "7:45 AM" (or "07:45" in metric mode)
+// "2026-12-04T07:45" -> "7:45 AM" or "07:45", following the visitor's clock preference
 function clock(iso, short = false) {
   const [h, m] = iso.slice(11, 16).split(':').map(Number);
-  if (metric) return iso.slice(11, 16);
+  if (!USE_12H) return iso.slice(11, 16);
   const ampm = h < 12 ? 'AM' : 'PM';
   const h12 = h % 12 || 12;
   return short && m === 0 ? `${h12} ${ampm}` : `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
@@ -79,16 +86,11 @@ let activeIdx = -1;
 let debounce;
 
 async function geocode(q) {
-  const url = `${GEO_URL}?name=${encodeURIComponent(q)}&count=10&language=en&format=json`;
+  const url = `${GEO_URL}?name=${encodeURIComponent(q)}&count=8&language=en&format=json`;
   const res = await fetch(url);
   if (!res.ok) throw new Error('Geocoding failed');
   const data = await res.json();
-  const r = data.results || [];
-  // Stable sort: US places first, otherwise keep Open-Meteo's relevance order
-  return r.map((x, i) => [x, i])
-    .sort((a, b) => (b[0].country_code === HOME_COUNTRY) - (a[0].country_code === HOME_COUNTRY) || a[1] - b[1])
-    .map(([x]) => x)
-    .slice(0, 8);
+  return data.results || [];
 }
 
 function placeLabel(r) {
@@ -154,15 +156,16 @@ function choose(r) {
 }
 
 // ---------- "My location" (browser GPS) ----------
-document.getElementById('locate-btn').onclick = () => {
-  if (!navigator.geolocation) return toast('Your browser does not support location.');
-  toast('Finding your location…');
+function locate(quiet = false) {
+  if (!navigator.geolocation) return quiet || toast('Your browser does not support location.');
+  if (!quiet) toast('Finding your location…');
   navigator.geolocation.getCurrentPosition(
     (pos) => goTo(pos.coords.latitude, pos.coords.longitude, { name: 'My location', sub: 'Based on your device' }, 10),
-    () => toast('Location access denied or unavailable.'),
+    () => quiet || toast('Location access denied or unavailable.'),
     { enableHighAccuracy: false, timeout: 10000 },
   );
-};
+}
+document.getElementById('locate-btn').onclick = () => locate();
 
 // ---------- Fly to a place + show weather ----------
 function goTo(lat, lon, place, zoom) {
@@ -237,7 +240,8 @@ function renderWeather(d, place) {
   const days = d.daily.time.map((t, i) => {
     const w = wmo(d.daily.weather_code[i]);
     const dt = new Date(t + 'T12:00');
-    const label = i === 0 ? 'Today' : `${dayNames[dt.getDay()]} ${dt.getMonth() + 1}/${dt.getDate()}`;
+    const md = MONTH_FIRST ? `${dt.getMonth() + 1}/${dt.getDate()}` : `${dt.getDate()}/${dt.getMonth() + 1}`;
+    const label = i === 0 ? 'Today' : `${dayNames[dt.getDay()]} ${md}`;
     const p = d.daily.precipitation_probability_max[i];
     return `<tr><td>${label}</td><td title="${w.text}">${w.icon}</td><td class="rain">${p != null ? `💧${p}%` : ''}</td><td><b>${Math.round(d.daily.temperature_2m_max[i])}°</b> / ${Math.round(d.daily.temperature_2m_min[i])}°</td></tr>`;
   }).join('');
@@ -326,7 +330,7 @@ function showFrame(i) {
 
   const t = new Date(frames[i].time * 1000);
   const isFuture = frames[i].time * 1000 > Date.now();
-  timeLabel.textContent = `${t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}${isFuture ? ' (forecast)' : ''}`;
+  timeLabel.textContent = `${t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: USE_12H })}${isFuture ? ' (forecast)' : ''}`;
 }
 
 function stop() { clearInterval(playTimer); playTimer = null; playBtn.textContent = '▶'; }
@@ -354,4 +358,8 @@ const hash = decodeURIComponent(location.hash.slice(1));
 if (hash) {
   const [lat, lon, ...name] = hash.split(',');
   if (!isNaN(+lat) && !isNaN(+lon)) goTo(+lat, +lon, { name: name.join(',') || `${lat}, ${lon}`, sub: '' }, 10);
+} else if (navigator.permissions) {
+  // Show the visitor's own weather on open, but only if they already allowed location
+  // before (never pops up a permission prompt on page load).
+  navigator.permissions.query({ name: 'geolocation' }).then((p) => p.state === 'granted' && locate(true)).catch(() => {});
 }
