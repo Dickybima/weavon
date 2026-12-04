@@ -1,28 +1,30 @@
-# Weavon — Radar Cuaca Dunia
+# Weavon — World Weather Radar
 
-Ketik nama kota (misal **Washington**), peta langsung terbang ke lokasi itu dan panel detail cuaca muncul.
+Type a city name (e.g. **Washington**) and the map flies straight to it and opens a weather details panel.
 
-## Fitur
-- Pencarian kota seluruh dunia dengan saran otomatis (pakai ↑/↓ lalu Enter)
-- Peta langsung zoom ke lokasi + penanda
-- Detail cuaca: suhu, terasa seperti, kelembapan, angin, hembusan, curah hujan, awan, tekanan, jarak pandang, UV, matahari terbit/terbenam
-- Prakiraan per jam (24 jam) dan harian (7 hari), dalam jam lokal lokasi tersebut
-- Overlay radar hujan global dengan animasi ±2 jam terakhir + prakiraan singkat
-- Klik titik mana pun di peta untuk melihat cuacanya
-- Link bisa dibagikan: `index.html#38.8951,-77.0364,Washington`
+## Features
+- Worldwide city search with live suggestions (use ↑/↓ and Enter); US cities are listed first
+- Map flies to the location and drops a marker
+- 📍 **My location** button (uses your browser's location)
+- Current conditions: temperature, feels like, humidity, wind, gusts, precipitation, cloud cover, pressure, visibility, UV index, sunrise/sunset
+- Hourly (24 h) and daily (7-day) forecast in the location's local time
+- US units by default (°F, mph, inches, inHg, miles); the °F/°C button switches to metric and is remembered
+- Animated global rain radar (about the last 2 hours plus a short forecast)
+- Click anywhere on the map to see the weather there
+- Shareable links: `index.html#38.8951,-77.0364,Washington`
 
-## Menjalankan
-Tidak perlu build atau API key. Jalankan server statis di folder ini:
+## Running
+No build step and no API keys. Serve this folder with any static server:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Lalu buka http://localhost:8000. Bisa juga di-host di GitHub Pages / Netlify / Vercel.
+Then open http://localhost:8000. It can also be hosted on GitHub Pages, Netlify or Vercel.
 
-## Sumber data (gratis, tanpa API key)
-- Peta: [OpenStreetMap](https://www.openstreetmap.org) via [Leaflet](https://leafletjs.com)
-- Radar: [RainViewer API](https://www.rainviewer.com/api.html) (resolusi radar asli maks. zoom 7)
-- Geocoding & cuaca: [Open-Meteo](https://open-meteo.com)
+## Data sources (free, no API key)
+- Map: [OpenStreetMap](https://www.openstreetmap.org) via [Leaflet](https://leafletjs.com)
+- Radar: [RainViewer API](https://www.rainviewer.com/api.html) (native radar resolution up to zoom 7)
+- Geocoding & weather: [Open-Meteo](https://open-meteo.com)
 
-Catatan: layanan gratis ini punya batas pemakaian wajar. Untuk trafik besar, pertimbangkan paket berbayar atau server proxy dengan cache.
+These free services have fair-use limits; for heavy traffic, consider a paid plan or a caching proxy.
