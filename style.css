@@ -148,16 +148,40 @@ input[type=range]::-moz-range-thumb { width: 10px; height: 10px; border-radius: 
 @media (max-width: 400px) { .chip-btn { width: 42px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-/* Clickable US city labels */
-.city-label-wrap { background: none; border: none; }
-.city-label {
-  --tx: -6px; position: absolute; transform: translate(var(--tx), -50%); display: inline-flex; align-items: center; gap: 6px;
-  padding: 3px 8px 3px 6px; border-radius: 6px; white-space: nowrap; cursor: pointer;
-  background: rgba(10,10,10,.88); color: var(--text); border: 1px solid #333;
-  font-size: 12px; font-weight: 500; line-height: 1.3; box-shadow: 0 2px 6px rgba(0,0,0,.35);
-  transition: background .15s, border-color .15s, transform .15s;
+/* ---------- US cities table (right side) ---------- */
+.cities {
+  position: fixed; top: 72px; right: 14px; bottom: 182px; width: 280px; z-index: 1000;
+  display: flex; flex-direction: column; background: rgba(13,13,13,.96); border: 1px solid var(--border-2);
+  border-radius: 16px; box-shadow: var(--shadow); overflow: hidden;
 }
-.city-label.t2 { font-size: 11px; color: var(--muted); }
-.city-label i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
-.city-label.left { --tx: calc(-100% + 6px); flex-direction: row-reverse; padding: 3px 6px 3px 8px; }
-.city-label:hover { background: #000; border-color: var(--accent); color: #fff; transform: translate(var(--tx), -50%) scale(1.06); }
+.cities-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; }
+.cities-head h2 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.cities-head h2 small { margin-left: 6px; font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--dim); }
+.cities-close { display: none; width: 28px; height: 28px; place-items: center; border: 1px solid var(--border-2); border-radius: 8px; background: var(--surface); color: var(--muted); cursor: pointer; }
+.city-filter { margin: 0 10px 8px; display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 34px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--dim); }
+.city-filter:focus-within { border-color: var(--accent); color: var(--accent); }
+.city-filter input { flex: 1; min-width: 0; border: none; outline: none; background: none; color: var(--text); font: inherit; font-size: 13.5px; }
+.city-filter input::placeholder { color: var(--dim); }
+.city-cols { display: grid; grid-template-columns: 1fr 30px 40px; gap: 8px; padding: 0 20px 6px; font-family: var(--mono); font-size: 10.5px; color: var(--dim); text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--border); }
+.city-cols span:last-child { text-align: right; }
+.city-list { list-style: none; margin: 0; padding: 4px 6px 8px; overflow-y: auto; flex: 1; scrollbar-width: thin; scrollbar-color: #333 transparent; }
+.city-list button {
+  width: 100%; display: grid; grid-template-columns: 1fr 30px 40px; gap: 8px; align-items: center;
+  padding: 7px 10px; border: none; border-radius: 8px; background: none; color: var(--text); text-align: left; cursor: pointer;
+}
+.city-list button:hover { background: var(--surface-2); }
+.city-list button.active { background: #0c2330; box-shadow: inset 2px 0 0 var(--accent); }
+.c-name { min-width: 0; }
+.c-name b { display: block; font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-name small { display: block; font-size: 11.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.city-list .wx, .c-wx { width: 26px; height: 26px; justify-self: center; }
+.c-temp { text-align: right; font-family: var(--mono); font-size: 13px; }
+.c-empty { padding: 14px 10px; color: var(--dim); font-size: 13px; }
+.cities-btn { display: none; }
+@media (max-width: 1100px) { .cities { width: 250px; } }
+@media (max-width: 720px) {
+  .cities-btn { display: grid; }
+  .cities { display: none; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 70vh; border-radius: 16px 16px 0 0; z-index: 1002; background: #0d0d0d; }
+  .cities.open { display: flex; }
+  .cities-close { display: grid; }
+}

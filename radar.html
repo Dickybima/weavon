@@ -26,6 +26,7 @@
       <ul id="suggestions" class="suggestions" hidden></ul>
     </form>
     <button id="locate-btn" class="chip-btn" title="My location" aria-label="My location"><i data-icon="locate" data-size="18"></i></button>
+    <button id="cities-btn" class="chip-btn cities-btn" title="US cities" aria-label="US cities"><i data-icon="list" data-size="18"></i></button>
     <div class="units" role="group" aria-label="Units">
       <button type="button" data-unit="imperial">°F</button>
       <button type="button" data-unit="metric">°C</button>
@@ -35,6 +36,16 @@
   <aside id="panel" class="panel" hidden>
     <button id="panel-close" class="panel-close" aria-label="Close"><i data-icon="close" data-size="18"></i></button>
     <div id="panel-body"></div>
+  </aside>
+
+  <aside id="cities" class="cities" aria-label="US cities">
+    <div class="cities-head">
+      <h2>United States<small>52 cities</small></h2>
+      <button id="cities-close" class="cities-close" aria-label="Close"><i data-icon="close" data-size="16"></i></button>
+    </div>
+    <label class="city-filter"><i data-icon="search" data-size="15"></i><input id="city-filter" type="search" placeholder="Filter cities" aria-label="Filter cities" /></label>
+    <div class="city-cols"><span>City</span><span></span><span>Now</span></div>
+    <ul id="city-list" class="city-list"></ul>
   </aside>
 
   <div class="radar-controls">
