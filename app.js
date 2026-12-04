@@ -41,7 +41,7 @@ unitBtns.forEach((b) => (b.onclick = () => {
   localStorage.setItem('weavon-units', metric ? 'metric' : 'imperial');
   updateUnits();
   if (currentPlace) showWeather(currentPlace.lat, currentPlace.lon, currentPlace.place);
-  if (typeof loadCityWeather === 'function') loadCityWeather();
+  if (typeof loadCityWeather === 'function') loadCityWeather(); // also re-renders the table in the new units
 }));
 
 // ---------- Weather codes -> text ----------
@@ -190,39 +190,124 @@ function goTo(lat, lon, place, zoom) {
   history.replaceState(null, '', `${location.pathname}#${lat.toFixed(4)},${lon.toFixed(4)},${encodeURIComponent(place.name)}`);
 }
 
+// ---------- Real-time station observations (US National Weather Service) ----------
+// api.weather.gov is free, needs no key and allows browser requests. Readings come from
+// the official weather station nearest to the place (usually an airport, updated about hourly).
+const NWS_URL = 'https://api.weather.gov';
+const OBS_MAX_AGE_MIN = 180; // ignore readings older than 3 hours
+const stationCache = new Map(); // "lat,lon" -> { id, name }
+
+async function nwsGet(path) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 9000);
+  try {
+    const res = await fetch(NWS_URL + path, { headers: { Accept: 'application/geo+json' }, signal: ctrl.signal });
+    if (!res.ok) throw new Error(`NWS ${res.status}`);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+
+// Rough box around the US (incl. Alaska, Hawaii, Puerto Rico); outside it we skip NWS entirely
+const inUS = (lat, lon) => lat > 17 && lat < 72 && lon > -180 && lon < -64;
+
+async function nearestStation(lat, lon) {
+  const key = `${lat.toFixed(3)},${lon.toFixed(3)}`;
+  if (stationCache.has(key)) return stationCache.get(key);
+  const point = await nwsGet(`/points/${lat.toFixed(4)},${lon.toFixed(4)}`);
+  const list = await nwsGet(new URL(point.properties.observationStations).pathname);
+  const f = list.features && list.features[0];
+  if (!f) throw new Error('No station');
+  const st = { id: f.properties.stationIdentifier, name: f.properties.name };
+  stationCache.set(key, st);
+  return st;
+}
+
+// NWS describes the sky in words; map it to the WMO codes our icons use
+function codeFromText(text) {
+  const t = (text || '').toLowerCase();
+  if (!t) return null;
+  if (t.includes('thunder')) return 95;
+  if (t.includes('freezing') || t.includes('sleet') || t.includes('ice pellets')) return 66;
+  if (t.includes('snow')) return t.includes('heavy') ? 75 : t.includes('light') ? 71 : 73;
+  if (t.includes('drizzle')) return 51;
+  if (t.includes('shower')) return t.includes('heavy') ? 82 : 80;
+  if (t.includes('rain')) return t.includes('heavy') ? 65 : t.includes('light') ? 61 : 63;
+  if (t.includes('fog') || t.includes('mist') || t.includes('haze') || t.includes('smoke')) return 45;
+  if (t.includes('overcast')) return 3;
+  if (t.includes('mostly cloudy') || t.includes('partly') || t.includes('cloud')) return 2;
+  if (t.includes('mostly clear') || t.includes('mostly sunny')) return 1;
+  if (t.includes('clear') || t.includes('fair') || t.includes('sunny')) return 0;
+  return null;
+}
+
+// Latest reading of a station, in SI units, or null if missing or too old
+async function latestObs(st) {
+  const data = await nwsGet(`/stations/${encodeURIComponent(st.id)}/observations/latest`);
+  const p = data.properties || {};
+  const time = new Date(p.timestamp);
+  const ageMin = (Date.now() - time) / 60000;
+  const v = (k) => (p[k] && p[k].value != null ? p[k].value : null);
+  if (isNaN(ageMin) || ageMin > OBS_MAX_AGE_MIN || v('temperature') == null) return null;
+  const icon = p.icon || '';
+  return {
+    stationId: st.id,
+    stationName: p.stationName || st.name || st.id,
+    time, ageMin: Math.max(0, Math.round(ageMin)),
+    text: p.textDescription || '',
+    code: codeFromText(p.textDescription),
+    isDay: icon.includes('/night/') ? 0 : icon.includes('/day/') ? 1 : null,
+    tempC: v('temperature'),
+    feelsC: v('windChill') ?? v('heatIndex'),
+    rh: v('relativeHumidity'),
+    windKmh: v('windSpeed'),
+    windDir: v('windDirection'),
+    gustKmh: v('windGust'),
+    pressurePa: v('seaLevelPressure') ?? v('barometricPressure'),
+    visM: v('visibility'),
+    precipMm: v('precipitationLastHour'),
+  };
+}
+
+// Unit helpers for station data (SI in, display units out)
+const tOut = (c) => (metric ? c : c * 9 / 5 + 32);
+const sOut = (kmh) => (metric ? kmh : kmh / 1.609344);
+const ago = (min) => (min < 1 ? 'just now' : min < 60 ? `${min} min ago` : `${Math.floor(min / 60)} h ${min % 60} min ago`);
+
 // ---------- US cities table (right side). A row works like a search result. ----------
+// [name, state, lat, lon, NWS station]  stations are the official airport/city weather stations
 const US_CITIES = [
-  ['Albuquerque', 'New Mexico', 35.0844, -106.6504], ['Anchorage', 'Alaska', 61.2181, -149.9003],
-  ['Atlanta', 'Georgia', 33.749, -84.388], ['Austin', 'Texas', 30.2672, -97.7431],
-  ['Billings', 'Montana', 45.7833, -108.5007], ['Boise', 'Idaho', 43.615, -116.2023],
-  ['Boston', 'Massachusetts', 42.3601, -71.0589], ['Buffalo', 'New York', 42.8864, -78.8784],
-  ['Charlotte', 'North Carolina', 35.2271, -80.8431], ['Cheyenne', 'Wyoming', 41.14, -104.8202],
-  ['Chicago', 'Illinois', 41.8781, -87.6298], ['Cleveland', 'Ohio', 41.4993, -81.6944],
-  ['Dallas', 'Texas', 32.7767, -96.797], ['Denver', 'Colorado', 39.7392, -104.9903],
-  ['Detroit', 'Michigan', 42.3314, -83.0458], ['El Paso', 'Texas', 31.7619, -106.485],
-  ['Fargo', 'North Dakota', 46.8772, -96.7898], ['Honolulu', 'Hawaii', 21.3069, -157.8583],
-  ['Houston', 'Texas', 29.7604, -95.3698], ['Indianapolis', 'Indiana', 39.7684, -86.1581],
-  ['Jackson', 'Mississippi', 32.2988, -90.1848], ['Juneau', 'Alaska', 58.3019, -134.4197],
-  ['Kansas City', 'Missouri', 39.0997, -94.5786], ['Las Vegas', 'Nevada', 36.1699, -115.1398],
-  ['Little Rock', 'Arkansas', 34.7465, -92.2896], ['Los Angeles', 'California', 34.0522, -118.2437],
-  ['Memphis', 'Tennessee', 35.1495, -90.049], ['Miami', 'Florida', 25.7617, -80.1918],
-  ['Milwaukee', 'Wisconsin', 43.0389, -87.9065], ['Minneapolis', 'Minnesota', 44.9778, -93.265],
-  ['Nashville', 'Tennessee', 36.1627, -86.7816], ['New Orleans', 'Louisiana', 29.9511, -90.0715],
-  ['New York', 'New York', 40.7128, -74.006], ['Oklahoma City', 'Oklahoma', 35.4676, -97.5164],
-  ['Omaha', 'Nebraska', 41.2565, -95.9345], ['Orlando', 'Florida', 28.5383, -81.3792],
-  ['Philadelphia', 'Pennsylvania', 39.9526, -75.1652], ['Phoenix', 'Arizona', 33.4484, -112.074],
-  ['Pittsburgh', 'Pennsylvania', 40.4406, -79.9959], ['Portland', 'Maine', 43.6591, -70.2568],
-  ['Portland', 'Oregon', 45.5152, -122.6784], ['Raleigh', 'North Carolina', 35.7796, -78.6382],
-  ['Sacramento', 'California', 38.5816, -121.4944], ['Salt Lake City', 'Utah', 40.7608, -111.891],
-  ['San Antonio', 'Texas', 29.4241, -98.4936], ['San Diego', 'California', 32.7157, -117.1611],
-  ['San Francisco', 'California', 37.7749, -122.4194], ['Seattle', 'Washington', 47.6062, -122.3321],
-  ['St. Louis', 'Missouri', 38.627, -90.1994], ['Tampa', 'Florida', 27.9506, -82.4572],
-  ['Tucson', 'Arizona', 32.2226, -110.9747], ['Washington', 'District of Columbia', 38.9072, -77.0369],
+  ['Albuquerque', 'New Mexico', 35.0844, -106.6504, 'KABQ'], ['Anchorage', 'Alaska', 61.2181, -149.9003, 'PANC'],
+  ['Atlanta', 'Georgia', 33.749, -84.388, 'KATL'], ['Austin', 'Texas', 30.2672, -97.7431, 'KAUS'],
+  ['Billings', 'Montana', 45.7833, -108.5007, 'KBIL'], ['Boise', 'Idaho', 43.615, -116.2023, 'KBOI'],
+  ['Boston', 'Massachusetts', 42.3601, -71.0589, 'KBOS'], ['Buffalo', 'New York', 42.8864, -78.8784, 'KBUF'],
+  ['Charlotte', 'North Carolina', 35.2271, -80.8431, 'KCLT'], ['Cheyenne', 'Wyoming', 41.14, -104.8202, 'KCYS'],
+  ['Chicago', 'Illinois', 41.8781, -87.6298, 'KMDW'], ['Cleveland', 'Ohio', 41.4993, -81.6944, 'KCLE'],
+  ['Dallas', 'Texas', 32.7767, -96.797, 'KDAL'], ['Denver', 'Colorado', 39.7392, -104.9903, 'KDEN'],
+  ['Detroit', 'Michigan', 42.3314, -83.0458, 'KDTW'], ['El Paso', 'Texas', 31.7619, -106.485, 'KELP'],
+  ['Fargo', 'North Dakota', 46.8772, -96.7898, 'KFAR'], ['Honolulu', 'Hawaii', 21.3069, -157.8583, 'PHNL'],
+  ['Houston', 'Texas', 29.7604, -95.3698, 'KHOU'], ['Indianapolis', 'Indiana', 39.7684, -86.1581, 'KIND'],
+  ['Jackson', 'Mississippi', 32.2988, -90.1848, 'KJAN'], ['Juneau', 'Alaska', 58.3019, -134.4197, 'PAJN'],
+  ['Kansas City', 'Missouri', 39.0997, -94.5786, 'KMCI'], ['Las Vegas', 'Nevada', 36.1699, -115.1398, 'KLAS'],
+  ['Little Rock', 'Arkansas', 34.7465, -92.2896, 'KLIT'], ['Los Angeles', 'California', 34.0522, -118.2437, 'KCQT'],
+  ['Memphis', 'Tennessee', 35.1495, -90.049, 'KMEM'], ['Miami', 'Florida', 25.7617, -80.1918, 'KMIA'],
+  ['Milwaukee', 'Wisconsin', 43.0389, -87.9065, 'KMKE'], ['Minneapolis', 'Minnesota', 44.9778, -93.265, 'KMSP'],
+  ['Nashville', 'Tennessee', 36.1627, -86.7816, 'KBNA'], ['New Orleans', 'Louisiana', 29.9511, -90.0715, 'KMSY'],
+  ['New York', 'New York', 40.7128, -74.006, 'KNYC'], ['Oklahoma City', 'Oklahoma', 35.4676, -97.5164, 'KOKC'],
+  ['Omaha', 'Nebraska', 41.2565, -95.9345, 'KOMA'], ['Orlando', 'Florida', 28.5383, -81.3792, 'KMCO'],
+  ['Philadelphia', 'Pennsylvania', 39.9526, -75.1652, 'KPHL'], ['Phoenix', 'Arizona', 33.4484, -112.074, 'KPHX'],
+  ['Pittsburgh', 'Pennsylvania', 40.4406, -79.9959, 'KPIT'], ['Portland', 'Maine', 43.6591, -70.2568, 'KPWM'],
+  ['Portland', 'Oregon', 45.5152, -122.6784, 'KPDX'], ['Raleigh', 'North Carolina', 35.7796, -78.6382, 'KRDU'],
+  ['Sacramento', 'California', 38.5816, -121.4944, 'KSAC'], ['Salt Lake City', 'Utah', 40.7608, -111.891, 'KSLC'],
+  ['San Antonio', 'Texas', 29.4241, -98.4936, 'KSAT'], ['San Diego', 'California', 32.7157, -117.1611, 'KSAN'],
+  ['San Francisco', 'California', 37.7749, -122.4194, 'KSFO'], ['Seattle', 'Washington', 47.6062, -122.3321, 'KSEA'],
+  ['St. Louis', 'Missouri', 38.627, -90.1994, 'KSTL'], ['Tampa', 'Florida', 27.9506, -82.4572, 'KTPA'],
+  ['Tucson', 'Arizona', 32.2226, -110.9747, 'KTUS'], ['Washington', 'District of Columbia', 38.9072, -77.0369, 'KDCA'],
 ];
 const cityPanel = document.getElementById('cities');
 const cityList = document.getElementById('city-list');
 const cityFilter = document.getElementById('city-filter');
-let cityNow = []; // current { temperature_2m, weather_code, is_day } per city, same order as US_CITIES
+let cityNow = []; // model values { temperature_2m, weather_code, is_day } per city, same order as US_CITIES
+let cityObs = []; // real-time station readings per city (null where unavailable)
 let activeCity = -1;
 
 function renderCities() {
@@ -230,10 +315,15 @@ function renderCities() {
   const rows = US_CITIES.map(([name, state], i) => {
     if (q && !`${name} ${state}`.toLowerCase().includes(q)) return '';
     const c = cityNow[i];
-    return `<li><button type="button" data-i="${i}" class="${i === activeCity ? 'active' : ''}">
+    const o = cityObs[i];
+    const temp = o ? tOut(o.tempC) : c ? c.temperature_2m : null;
+    const code = o && o.code != null ? o.code : c ? c.weather_code : null;
+    const day = o && o.isDay != null ? o.isDay : c ? c.is_day : 1;
+    const tip = o ? `${o.stationId}: ${o.text || 'observed'} ${ago(o.ageMin)}` : 'Model estimate';
+    return `<li><button type="button" data-i="${i}" class="${i === activeCity ? 'active' : ''}" title="${esc(tip)}">
       <span class="c-name"><b>${esc(name)}</b><small>${esc(state)}</small></span>
-      ${c ? wx(c.weather_code, c.is_day, 26) : '<span class="c-wx"></span>'}
-      <span class="c-temp">${c ? Math.round(c.temperature_2m) + '°' : '–'}</span>
+      ${code != null ? wx(code, day, 26) : '<span class="c-wx"></span>'}
+      <span class="c-temp${o ? ' live' : ''}">${temp != null ? Math.round(temp) + '°' : '–'}</span>
     </button></li>`;
   }).join('');
   cityList.innerHTML = rows || '<li class="c-empty">No matching city</li>';
@@ -257,15 +347,35 @@ async function loadCityWeather() {
   renderCities();
 }
 
+// Real-time readings for every city, a few requests at a time to go easy on the NWS servers
+async function loadCityObs() {
+  const results = new Array(US_CITIES.length).fill(null);
+  let next = 0;
+  async function worker() {
+    while (next < US_CITIES.length) {
+      const i = next++;
+      const [, , , , id] = US_CITIES[i];
+      try { results[i] = await latestObs({ id, name: id }); } catch { results[i] = null; }
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker));
+  cityObs = results;
+  const live = results.filter(Boolean).length;
+  document.getElementById('cities-note').textContent = live
+    ? `Live station readings · NWS · ${live}/${US_CITIES.length} stations · ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: USE_12H })}`
+    : 'Model estimates · Open-Meteo';
+  renderCities();
+}
+
 cityList.addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-i]');
   if (!btn) return;
   const i = +btn.dataset.i;
-  const [name, state, lat, lon] = US_CITIES[i];
+  const [name, state, lat, lon, id] = US_CITIES[i];
   activeCity = i;
   renderCities();
   input.value = name;
-  goTo(lat, lon, { name, sub: `${state}, United States` }, 8);
+  goTo(lat, lon, { name, sub: `${state}, United States`, station: { id, name: id } }, 8);
   playRadar();
   if (matchMedia('(max-width: 720px)').matches) cityPanel.classList.remove('open');
 });
@@ -274,7 +384,9 @@ document.getElementById('cities-btn').onclick = () => cityPanel.classList.toggle
 document.getElementById('cities-close').onclick = () => cityPanel.classList.remove('open');
 renderCities();
 loadCityWeather();
+loadCityObs();
 setInterval(loadCityWeather, 15 * 60 * 1000);
+setInterval(loadCityObs, 10 * 60 * 1000);
 
 map.on('click', (e) => {
   const { lat, lng } = e.latlng.wrap();
@@ -305,12 +417,18 @@ async function showWeather(lat, lon, place) {
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset,uv_index_max',
   });
 
+  // Real-time reading from the nearest US station (falls back to model data if unavailable)
+  const obsPromise = place.station || inUS(lat, lon)
+    ? (place.station ? Promise.resolve(place.station) : nearestStation(lat, lon)).then(latestObs).catch(() => null)
+    : Promise.resolve(null);
+
   try {
     const res = await fetch(`${WX_URL}?${params}`);
     if (!res.ok) throw new Error();
     const d = await res.json();
+    const obs = await obsPromise;
     if (reqId !== wxRequest) return; // a newer request has started
-    body.innerHTML = renderWeather(d, place);
+    body.innerHTML = renderWeather(d, place, obs);
   } catch {
     if (reqId !== wxRequest) return;
     body.innerHTML = `<div class="error">Could not load weather data for ${esc(place.name)}. Please try again.</div>`;
@@ -320,15 +438,37 @@ async function showWeather(lat, lon, place) {
 const stat = (icon, label, value) =>
   `<div class="stat"><div class="ico-wrap">${ui(icon, 18)}</div><div><span>${label}</span><b>${value}</b></div></div>`;
 
-function renderWeather(d, place) {
+function renderWeather(d, place, obs) {
   const c = d.current;
   const tz = d.timezone_abbreviation || d.timezone;
   const speed = metric ? 'km/h' : 'mph';
-  const precip = metric ? `${c.precipitation} mm` : `${c.precipitation} in`;
-  // Visibility comes in meters or feet depending on the request; normalize to meters first
-  const visM = c.visibility == null ? null : (d.current_units?.visibility === 'ft' ? c.visibility * 0.3048 : c.visibility);
+  const o = obs || {};
+  const has = (k) => o[k] != null;
+
+  // "Now" values: station reading where available, otherwise the model value
+  const now = {
+    temp: has('tempC') ? tOut(o.tempC) : c.temperature_2m,
+    feels: has('feelsC') ? tOut(o.feelsC) : has('tempC') ? tOut(o.tempC) : c.apparent_temperature,
+    rh: has('rh') ? Math.round(o.rh) : c.relative_humidity_2m,
+    windDir: has('windDir') ? o.windDir : c.wind_direction_10m,
+    wind: has('windKmh') ? sOut(o.windKmh) : c.wind_speed_10m,
+    gust: has('gustKmh') ? sOut(o.gustKmh) : has('windKmh') ? sOut(o.windKmh) : c.wind_gusts_10m,
+    code: has('code') ? o.code : c.weather_code,
+    isDay: has('isDay') ? o.isDay : c.is_day,
+    text: o.text || wmoText(c.weather_code),
+  };
+  const precipLabel = has('precipMm') ? 'Precip (last hour)' : 'Precipitation';
+  const precip = has('precipMm')
+    ? (metric ? `${o.precipMm.toFixed(1)} mm` : `${(o.precipMm / 25.4).toFixed(2)} in`)
+    : (metric ? `${c.precipitation} mm` : `${c.precipitation} in`);
+  // Visibility: station meters, or model meters/feet depending on the request
+  const visM = has('visM') ? o.visM : c.visibility == null ? null : (d.current_units?.visibility === 'ft' ? c.visibility * 0.3048 : c.visibility);
   const vis = visM == null ? '–' : metric ? `${(visM / 1000).toFixed(1)} km` : `${(visM / 1609.34).toFixed(1)} mi`;
-  const pressure = metric ? `${Math.round(c.pressure_msl)} hPa` : `${(c.pressure_msl * 0.02953).toFixed(2)} inHg`;
+  const hPa = has('pressurePa') ? o.pressurePa / 100 : c.pressure_msl;
+  const pressure = metric ? `${Math.round(hPa)} hPa` : `${(hPa * 0.02953).toFixed(2)} inHg`;
+  const source = obs
+    ? `<div class="source live" title="${esc(o.stationName)}"><span class="dot"></span>Live · observed ${ago(o.ageMin)} at ${esc(o.stationId)}${o.stationName !== o.stationId ? ` (${esc(o.stationName)})` : ''} · NWS</div>`
+    : `<div class="source"><span class="dot"></span>Model estimate · Open-Meteo, updated every 15 min</div>`;
   const hi = Math.round(d.daily.temperature_2m_max[0]);
   const lo = Math.round(d.daily.temperature_2m_min[0]);
 
@@ -339,8 +479,8 @@ function renderWeather(d, place) {
     const p = d.hourly.precipitation_probability[i];
     return `<div class="hour ${k === 0 ? 'now-h' : ''}">
       <span>${k === 0 ? 'Now' : clock(t, true)}</span>
-      ${wx(d.hourly.weather_code[i], d.hourly.is_day[i], 34)}
-      <b>${Math.round(d.hourly.temperature_2m[i])}°</b>
+      ${k === 0 ? wx(now.code, now.isDay, 34) : wx(d.hourly.weather_code[i], d.hourly.is_day[i], 34)}
+      <b>${Math.round(k === 0 ? now.temp : d.hourly.temperature_2m[i])}°</b>
       <span class="pop">${p ? `${ui('droplet', 11)}${p}%` : ''}</span></div>`;
   }).join('');
 
@@ -366,23 +506,24 @@ function renderWeather(d, place) {
   }).join('');
 
   return `
-    <div class="hero-card" style="--tint:${skyFor(c.weather_code, c.is_day)}">
+    <div class="hero-card" style="--tint:${skyFor(now.code, now.isDay)}">
       <div class="place-name">${esc(place.name)}</div>
       <div class="place-sub">${place.sub ? esc(place.sub) + ' · ' : ''}Local time ${clock(c.time)} ${esc(tz)}</div>
       <div class="now">
-        <div class="temp">${Math.round(c.temperature_2m)}<sup>°${metric ? 'C' : 'F'}</sup></div>
-        ${wx(c.weather_code, c.is_day, 96)}
+        <div class="temp">${Math.round(now.temp)}<sup>°${metric ? 'C' : 'F'}</sup></div>
+        ${wx(now.code, now.isDay, 96)}
       </div>
       <div class="now-meta">
-        <div><div class="desc">${wmoText(c.weather_code)}</div><div class="feels">Feels like ${Math.round(c.apparent_temperature)}°</div></div>
+        <div><div class="desc">${esc(now.text)}</div><div class="feels">Feels like ${Math.round(now.feels)}°</div></div>
         <div class="hilo">H ${hi}° &nbsp; L ${lo}°</div>
       </div>
+      ${source}
     </div>
     <div class="stats">
-      ${stat('droplet', 'Humidity', `${c.relative_humidity_2m}%`)}
-      ${stat('wind', 'Wind', `${windDir(c.wind_direction_10m)} ${Math.round(c.wind_speed_10m)} ${speed}`)}
-      ${stat('gust', 'Gusts', `${Math.round(c.wind_gusts_10m)} ${speed}`)}
-      ${stat('rain', 'Precipitation', precip)}
+      ${stat('droplet', 'Humidity', `${now.rh}%`)}
+      ${stat('wind', 'Wind', now.wind < 1 ? 'Calm' : `${now.windDir == null ? '' : windDir(now.windDir) + ' '}${Math.round(now.wind)} ${speed}`)}
+      ${stat('gust', 'Gusts', `${Math.round(now.gust)} ${speed}`)}
+      ${stat('rain', precipLabel, precip)}
       ${stat('cloud', 'Cloud cover', `${c.cloud_cover}%`)}
       ${stat('gauge', 'Pressure', pressure)}
       ${stat('eye', 'Visibility', vis)}

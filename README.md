@@ -11,6 +11,7 @@ Type a city name (e.g. **Washington**) and the agent flies the map straight to i
 - Map flies to the location and drops a marker
 - **My location** button (uses your browser's location). If a visitor has allowed location before, the site opens on their own weather automatically
 - Current conditions: temperature, feels like, humidity, wind, gusts, precipitation, cloud cover, pressure, visibility, UV index, sunrise/sunset
+- In the US, current conditions come from the nearest official weather station (National Weather Service, usually updated hourly), marked "Live" with the station and how long ago it reported. Elsewhere, and if a station has no recent reading, they come from the Open-Meteo model (updated every 15 min). Forecasts always come from Open-Meteo
 - Hourly (24 h) and daily (7-day) forecast in the location's local time
 - Adapts to each visitor's browser settings: °F/mph/inches for US visitors, °C/km/h/mm for most other countries, plus a 12- or 24-hour clock and month/day or day/month dates. The °F/°C button overrides the units and the choice is remembered
 - Animated global rain radar (about the last 2 hours plus a short forecast)
@@ -31,5 +32,6 @@ Then open http://localhost:8000 for the Home page. It can also be hosted on GitH
 - Map: [OpenStreetMap](https://www.openstreetmap.org) via [Leaflet](https://leafletjs.com)
 - Radar: [RainViewer API](https://www.rainviewer.com/api.html) (native radar resolution up to zoom 7)
 - Geocoding & weather: [Open-Meteo](https://open-meteo.com)
+- Real-time US readings: [National Weather Service API](https://www.weather.gov/documentation/services-web-api) station observations (api.weather.gov)
 
 These free services have fair-use limits; for heavy traffic, consider a paid plan or a caching proxy.
