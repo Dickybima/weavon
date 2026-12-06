@@ -4,10 +4,10 @@ Type a city name (e.g. **Washington**) and the agent flies the map straight to i
 
 ## Pages
 - `index.html` — **Home**: menu, project explanation (About, Features, How it works, Data sources) and a quick search box
-- `radar.html` — **Radar Agent**: the interactive world weather radar map. `radar.html?q=Washington` opens it straight on a city
+- `radar.html` — **Radar Agent**: the interactive world weather radar map. served as `/radar`. `/radar?q=Washington` opens it straight on a city
   - `?us=Las Vegas` opens a city from the US table with its live NWS station
   - `?cities=1` opens the US cities table, `?search=1` focuses the search box, `?locate=1` uses your location
-- `privacy.html`, `terms.html` — Privacy and Terms of use
+- `privacy.html`, `terms.html` — Privacy and Terms of use, served as `/privacy` and `/terms`
 
 ## Features
 - Worldwide city search with live suggestions (use ↑/↓ and Enter)
@@ -20,16 +20,18 @@ Type a city name (e.g. **Washington**) and the agent flies the map straight to i
 - Animated global rain radar (about the last 2 hours plus a short forecast)
 - A table of 52 US cities on the right with live temperature and conditions (filterable). Clicking a city flies there, opens its forecast and starts the radar animation, just like picking a search result
 - Click anywhere on the map to see the weather there
-- Shareable links: `radar.html#38.8951,-77.0364,Washington` (old `index.html#…` links redirect automatically)
+- Shareable links: `/radar#38.8951,-77.0364,Washington` (old `index.html#…` links redirect automatically)
 
 ## Running
-No build step and no API keys. Serve this folder with any static server:
+No build step and no API keys. Live at https://www.weavon.world.
+
+Links have no `.html` at the end (`/radar`, `/privacy`, `/terms`). On Vercel this comes from `cleanUrls` in `vercel.json`, which also redirects old `.html` links. Locally, use a server that does the same:
 
 ```bash
-python3 -m http.server 8000
+npx serve .
 ```
 
-Live at https://www.weavon.world. Locally, open http://localhost:8000 for the Home page. It can also be hosted on GitHub Pages, Netlify or Vercel.
+Then open http://localhost:3000 for the Home page.
 
 ## Data sources (free, no API key)
 - Map: [OpenStreetMap](https://www.openstreetmap.org) via [Leaflet](https://leafletjs.com)

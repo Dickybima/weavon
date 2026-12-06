@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="home.css" />
   <script>
     // Old shared links (index.html#lat,lon,name) now live on the agent page
-    if (/^#-?\d/.test(location.hash)) location.replace('radar.html' + location.hash);
+    if (/^#-?\d/.test(location.hash)) location.replace('/radar' + location.hash);
     // Scroll animations only run when JS works and the visitor hasn't asked for reduced motion
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
   </script>
@@ -36,14 +36,14 @@
   <nav class="nav">
     <div class="progress" aria-hidden="true"><i></i></div>
     <div class="wrap nav-inner">
-      <a class="logo" href="index.html"><i data-icon="logo" data-size="30"></i><span>Weavon</span></a>
+      <a class="logo" href="/"><i data-icon="logo" data-size="30"></i><span>Weavon</span></a>
       <button class="menu-btn" aria-label="Open menu" aria-expanded="false"><i data-icon="menu" data-size="20"></i></button>
       <ul class="menu">
         <li><a href="#about">About</a></li>
         <li><a href="#features">Features</a></li>
         <li><a href="#how">How it works</a></li>
         <li><a href="#data">Data</a></li>
-        <li><a href="radar.html" class="nav-cta">Open the agent</a></li>
+        <li><a href="/radar" class="nav-cta">Open the agent</a></li>
       </ul>
     </div>
   </nav>
@@ -61,17 +61,17 @@
           Type a city. Weavon finds it, centers the map, plays the latest rain radar
           and lays out the forecast for that exact spot.
         </p>
-        <form class="search" action="radar.html" method="get">
+        <form class="search" action="/radar" method="get">
           <i data-icon="search" data-size="18"></i>
           <input name="q" type="search" placeholder="Washington, Lagos, Osaka…" aria-label="City name" required />
           <button type="submit">Check weather <i data-icon="arrow" data-size="16"></i></button>
         </form>
         <p class="quick mono">
           <span>Try</span>
-          <a href="radar.html?q=Washington">Washington</a>
-          <a href="radar.html?q=London">London</a>
-          <a href="radar.html?q=Tokyo">Tokyo</a>
-          <a href="radar.html?us=New%20York">New York</a>
+          <a href="/radar?q=Washington">Washington</a>
+          <a href="/radar?q=London">London</a>
+          <a href="/radar?q=Tokyo">Tokyo</a>
+          <a href="/radar?us=New%20York">New York</a>
         </p>
       </div>
 
@@ -98,8 +98,8 @@
 
   <div class="marquee" aria-label="Open a city in the radar agent">
     <div class="marquee-track">
-      <ul><li><a href="radar.html?q=Washington">Washington</a></li><li><a href="radar.html?q=Tokyo"><em>Tokyo</em></a></li><li><a href="radar.html?q=London">London</a></li><li><a href="radar.html?q=Lagos"><em>Lagos</em></a></li><li><a href="radar.html?q=S%C3%A3o%20Paulo">São Paulo</a></li><li><a href="radar.html?q=Mumbai"><em>Mumbai</em></a></li><li><a href="radar.html?q=Sydney">Sydney</a></li><li><a href="radar.html?q=Reykjav%C3%ADk"><em>Reykjavík</em></a></li><li><a href="radar.html?q=Cairo">Cairo</a></li><li><a href="radar.html?us=New%20York"><em>New York</em></a></li><li><a href="radar.html?q=Mexico%20City">Mexico City</a></li><li><a href="radar.html?q=Seoul"><em>Seoul</em></a></li><li><a href="radar.html?q=Nairobi">Nairobi</a></li><li><a href="radar.html?q=Paris"><em>Paris</em></a></li><li><a href="radar.html?q=Anchorage">Anchorage</a></li><li><a href="radar.html?q=Buenos%20Aires"><em>Buenos Aires</em></a></li><li><a href="radar.html?q=Istanbul">Istanbul</a></li><li><a href="radar.html?q=Honolulu"><em>Honolulu</em></a></li></ul>
-      <ul aria-hidden="true"><li><a href="radar.html?q=Washington" tabindex="-1">Washington</a></li><li><a href="radar.html?q=Tokyo" tabindex="-1"><em>Tokyo</em></a></li><li><a href="radar.html?q=London" tabindex="-1">London</a></li><li><a href="radar.html?q=Lagos" tabindex="-1"><em>Lagos</em></a></li><li><a href="radar.html?q=S%C3%A3o%20Paulo" tabindex="-1">São Paulo</a></li><li><a href="radar.html?q=Mumbai" tabindex="-1"><em>Mumbai</em></a></li><li><a href="radar.html?q=Sydney" tabindex="-1">Sydney</a></li><li><a href="radar.html?q=Reykjav%C3%ADk" tabindex="-1"><em>Reykjavík</em></a></li><li><a href="radar.html?q=Cairo" tabindex="-1">Cairo</a></li><li><a href="radar.html?us=New%20York" tabindex="-1"><em>New York</em></a></li><li><a href="radar.html?q=Mexico%20City" tabindex="-1">Mexico City</a></li><li><a href="radar.html?q=Seoul" tabindex="-1"><em>Seoul</em></a></li><li><a href="radar.html?q=Nairobi" tabindex="-1">Nairobi</a></li><li><a href="radar.html?q=Paris" tabindex="-1"><em>Paris</em></a></li><li><a href="radar.html?q=Anchorage" tabindex="-1">Anchorage</a></li><li><a href="radar.html?q=Buenos%20Aires" tabindex="-1"><em>Buenos Aires</em></a></li><li><a href="radar.html?q=Istanbul" tabindex="-1">Istanbul</a></li><li><a href="radar.html?q=Honolulu" tabindex="-1"><em>Honolulu</em></a></li></ul>
+      <ul><li><a href="/radar?q=Washington">Washington</a></li><li><a href="/radar?q=Tokyo"><em>Tokyo</em></a></li><li><a href="/radar?q=London">London</a></li><li><a href="/radar?q=Lagos"><em>Lagos</em></a></li><li><a href="/radar?q=S%C3%A3o%20Paulo">São Paulo</a></li><li><a href="/radar?q=Mumbai"><em>Mumbai</em></a></li><li><a href="/radar?q=Sydney">Sydney</a></li><li><a href="/radar?q=Reykjav%C3%ADk"><em>Reykjavík</em></a></li><li><a href="/radar?q=Cairo">Cairo</a></li><li><a href="/radar?us=New%20York"><em>New York</em></a></li><li><a href="/radar?q=Mexico%20City">Mexico City</a></li><li><a href="/radar?q=Seoul"><em>Seoul</em></a></li><li><a href="/radar?q=Nairobi">Nairobi</a></li><li><a href="/radar?q=Paris"><em>Paris</em></a></li><li><a href="/radar?q=Anchorage">Anchorage</a></li><li><a href="/radar?q=Buenos%20Aires"><em>Buenos Aires</em></a></li><li><a href="/radar?q=Istanbul">Istanbul</a></li><li><a href="/radar?q=Honolulu"><em>Honolulu</em></a></li></ul>
+      <ul aria-hidden="true"><li><a href="/radar?q=Washington" tabindex="-1">Washington</a></li><li><a href="/radar?q=Tokyo" tabindex="-1"><em>Tokyo</em></a></li><li><a href="/radar?q=London" tabindex="-1">London</a></li><li><a href="/radar?q=Lagos" tabindex="-1"><em>Lagos</em></a></li><li><a href="/radar?q=S%C3%A3o%20Paulo" tabindex="-1">São Paulo</a></li><li><a href="/radar?q=Mumbai" tabindex="-1"><em>Mumbai</em></a></li><li><a href="/radar?q=Sydney" tabindex="-1">Sydney</a></li><li><a href="/radar?q=Reykjav%C3%ADk" tabindex="-1"><em>Reykjavík</em></a></li><li><a href="/radar?q=Cairo" tabindex="-1">Cairo</a></li><li><a href="/radar?us=New%20York" tabindex="-1"><em>New York</em></a></li><li><a href="/radar?q=Mexico%20City" tabindex="-1">Mexico City</a></li><li><a href="/radar?q=Seoul" tabindex="-1"><em>Seoul</em></a></li><li><a href="/radar?q=Nairobi" tabindex="-1">Nairobi</a></li><li><a href="/radar?q=Paris" tabindex="-1"><em>Paris</em></a></li><li><a href="/radar?q=Anchorage" tabindex="-1">Anchorage</a></li><li><a href="/radar?q=Buenos%20Aires" tabindex="-1"><em>Buenos Aires</em></a></li><li><a href="/radar?q=Istanbul" tabindex="-1">Istanbul</a></li><li><a href="/radar?q=Honolulu" tabindex="-1"><em>Honolulu</em></a></li></ul>
     </div>
   </div>
 
@@ -146,7 +146,7 @@
         <li><span class="num">03</span><h3>It fetches</h3><p>Latest radar frames and the forecast for that point.</p></li>
         <li><span class="num">04</span><h3>You read it</h3><p>Radar on the map, the details in one panel. Refreshed every 10 minutes.</p></li>
       </ol>
-      <a class="btn" href="radar.html">Open the radar agent <i data-icon="arrow" data-size="16"></i></a>
+      <a class="btn" href="/radar">Open the radar agent <i data-icon="arrow" data-size="16"></i></a>
     </div>
   </section>
 
@@ -174,8 +174,8 @@
       <div class="cta-card">
         <h2 class="cta-title">Check the sky <em>anywhere</em>,<br />in a few seconds.</h2>
         <div class="cta-actions">
-          <a class="cta-btn primary" href="radar.html"><span class="cta-ico"><i data-icon="radar" data-size="16"></i></span>Open the radar agent</a>
-          <a class="cta-btn" href="radar.html?locate=1"><span class="cta-ico dark"><i data-icon="locate" data-size="16"></i></span>Weather at my location</a>
+          <a class="cta-btn primary" href="/radar"><span class="cta-ico"><i data-icon="radar" data-size="16"></i></span>Open the radar agent</a>
+          <a class="cta-btn" href="/radar?locate=1"><span class="cta-ico dark"><i data-icon="locate" data-size="16"></i></span>Weather at my location</a>
         </div>
       </div>
     </div>
@@ -185,34 +185,34 @@
     <div class="wrap">
       <div class="foot-top">
         <div class="foot-brand">
-          <a class="logo" href="index.html"><i data-icon="logo" data-size="30"></i><span class="wordmark">WEAVON</span></a>
+          <a class="logo" href="/"><i data-icon="logo" data-size="30"></i><span class="wordmark">WEAVON</span></a>
           <p>Live rain radar and forecasts for any place on Earth, with real-time station readings across the United States. Free to use, no account needed.</p>
           <a class="foot-pill" href="https://x.com/Weavonworld" target="_blank" rel="noopener"><i data-icon="x" data-size="14"></i>Follow @Weavonworld</a>
         </div>
         <nav class="foot-col" aria-label="Product">
           <h4>Product</h4>
-          <a href="radar.html">Radar agent</a>
-          <a href="radar.html?search=1">Search a city</a>
-          <a href="radar.html?locate=1">Weather at my location</a>
-          <a href="radar.html?cities=1">US cities table</a>
+          <a href="/radar">Radar agent</a>
+          <a href="/radar?search=1">Search a city</a>
+          <a href="/radar?locate=1">Weather at my location</a>
+          <a href="/radar?cities=1">US cities table</a>
         </nav>
         <nav class="foot-col" aria-label="US cities">
           <h4>US cities <span class="live-tag">Live</span></h4>
-          <a href="radar.html?us=Washington">Washington, DC</a>
-          <a href="radar.html?us=New%20York">New York</a>
-          <a href="radar.html?us=Los%20Angeles">Los Angeles</a>
-          <a href="radar.html?us=Chicago">Chicago</a>
-          <a href="radar.html?us=Las%20Vegas">Las Vegas</a>
-          <a href="radar.html?us=Miami">Miami</a>
+          <a href="/radar?us=Washington">Washington, DC</a>
+          <a href="/radar?us=New%20York">New York</a>
+          <a href="/radar?us=Los%20Angeles">Los Angeles</a>
+          <a href="/radar?us=Chicago">Chicago</a>
+          <a href="/radar?us=Las%20Vegas">Las Vegas</a>
+          <a href="/radar?us=Miami">Miami</a>
         </nav>
         <nav class="foot-col" aria-label="Around the world">
           <h4>Around the world</h4>
-          <a href="radar.html?q=London">London</a>
-          <a href="radar.html?q=Tokyo">Tokyo</a>
-          <a href="radar.html?q=Seoul">Seoul</a>
-          <a href="radar.html?q=Paris">Paris</a>
-          <a href="radar.html?q=Sydney">Sydney</a>
-          <a href="radar.html?q=S%C3%A3o%20Paulo">São Paulo</a>
+          <a href="/radar?q=London">London</a>
+          <a href="/radar?q=Tokyo">Tokyo</a>
+          <a href="/radar?q=Seoul">Seoul</a>
+          <a href="/radar?q=Paris">Paris</a>
+          <a href="/radar?q=Sydney">Sydney</a>
+          <a href="/radar?q=S%C3%A3o%20Paulo">São Paulo</a>
         </nav>
         <nav class="foot-col" aria-label="Project">
           <h4>Project</h4>
@@ -220,14 +220,14 @@
           <a href="#features">Features</a>
           <a href="#how">How it works</a>
           <a href="#data">Data sources</a>
-          <a href="privacy.html">Privacy</a>
-          <a href="terms.html">Terms of use</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms of use</a>
         </nav>
       </div>
       <div class="foot-bottom">
         <p class="disclaimer">Weavon is an independent project and not an official weather service. Forecasts come from Open-Meteo, radar from RainViewer and US station readings from the National Weather Service. Data is provided as-is and may be delayed or inaccurate. For warnings and emergencies, follow your local official weather service.</p>
         <div class="foot-meta">
-          <span>© 2026 Weavon · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span>
+          <span>© 2026 Weavon · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span>
           <span class="foot-right"><a class="x-link" href="https://x.com/Weavonworld" target="_blank" rel="noopener" aria-label="Weavon on X"><i data-icon="x" data-size="16"></i></a>
           <a href="#home" class="to-top" aria-label="Back to top">Back to top <i data-icon="arrow" data-size="14"></i></a></span>
         </div>
