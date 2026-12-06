@@ -29,7 +29,7 @@ No build step and no API keys. Serve this folder with any static server:
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000 for the Home page. It can also be hosted on GitHub Pages, Netlify or Vercel.
+Live at https://www.weavon.world. Locally, open http://localhost:8000 for the Home page. It can also be hosted on GitHub Pages, Netlify or Vercel.
 
 ## Data sources (free, no API key)
 - Map: [OpenStreetMap](https://www.openstreetmap.org) via [Leaflet](https://leafletjs.com)
