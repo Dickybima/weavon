@@ -2,7 +2,7 @@
 
 *Type a city. See the sky there. Introducing a free weather radar agent for the whole planet.*
 
-Cover image: `og.png` (1200×630) or `brand/weavon-x-header-3000x1000.png`
+Cover image: `brand/weavon-x-article-cover-3000x1200.png` (5:2)
 
 ---
 
