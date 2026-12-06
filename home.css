@@ -47,8 +47,8 @@ h1 em, h2 em { font-size: 1.08em; line-height: 0; color: #fff; }
 .hero-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto; column-gap: 48px; }
 .hero-inner > * { min-width: 0; }
 .display { grid-column: 1; grid-row: 1; position: relative; z-index: 2; margin: 0;
-  font-size: clamp(46px, 7.3vw, 112px); font-weight: 600; line-height: .92; letter-spacing: -.055em; pointer-events: none; }
-.display .line { display: block; overflow: hidden; padding: 0 .12em .06em 0; margin-bottom: -.06em; }
+  font-size: clamp(46px, 7.3vw, 104px); font-weight: 600; line-height: .92; letter-spacing: -.055em; pointer-events: none; }
+.display .line { display: block; overflow: hidden; white-space: nowrap; padding: 0 .12em .06em 0; margin-bottom: -.06em; }
 .display .line > span { display: inline-block; }
 .display .line:nth-child(2) { padding-left: .9em; }
 .display em { font-size: 1.04em; line-height: 1; color: var(--accent); letter-spacing: -.02em; }
