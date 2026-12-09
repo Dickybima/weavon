@@ -33,6 +33,13 @@
   </script>
 </head>
 <body>
+  <div class="announce" role="region" aria-label="Official token">
+    <div class="wrap announce-inner">
+      <span class="announce-label"><b>$WEAVON</b> on Elysium<span class="ann-ca"> · official CA</span></span>
+      <code class="ca-full">0x3f417916919403C76a62bE286c0f4FF6C1471615</code><code class="ca-short">0x3f41…1615</code>
+      <button type="button" class="copy-ca" data-ca="0x3f417916919403C76a62bE286c0f4FF6C1471615" aria-label="Copy $WEAVON contract address"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg><span>Copy</span></button>
+    </div>
+  </div>
   <nav class="nav">
     <div class="progress" aria-hidden="true"><i></i></div>
     <div class="wrap nav-inner">
@@ -187,6 +194,10 @@
         <div class="foot-brand">
           <a class="logo" href="/"><i data-icon="logo" data-size="30"></i><span class="wordmark">WEAVON</span></a>
           <p>Live rain radar and forecasts for any place on Earth, with real-time station readings across the United States. Free to use, no account needed.</p>
+          <div class="foot-token">
+            <span class="mono">Official token · Elysium</span>
+            <div class="foot-token-row"><b>$WEAVON</b><code>0x3f417916919403C76a62bE286c0f4FF6C1471615</code><button type="button" class="copy-ca" data-ca="0x3f417916919403C76a62bE286c0f4FF6C1471615" aria-label="Copy $WEAVON contract address"><svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg><span>Copy</span></button></div>
+          </div>
           <a class="foot-pill" href="https://x.com/Weavonworld" target="_blank" rel="noopener"><i data-icon="x" data-size="14"></i>Follow @Weavonworld</a>
         </div>
         <nav class="foot-col" aria-label="Product">
@@ -225,7 +236,7 @@
         </nav>
       </div>
       <div class="foot-bottom">
-        <p class="disclaimer">Weavon is an independent project and not an official weather service. Forecasts come from Open-Meteo, radar from RainViewer and US station readings from the National Weather Service. Data is provided as-is and may be delayed or inaccurate. For warnings and emergencies, follow your local official weather service.</p>
+        <p class="disclaimer">Weavon is an independent project and not an official weather service. Forecasts come from Open-Meteo, radar from RainViewer and US station readings from the National Weather Service. Data is provided as-is and may be delayed or inaccurate. For warnings and emergencies, follow your local official weather service. The only official $WEAVON contract address (Elysium network) is 0x3f417916919403C76a62bE286c0f4FF6C1471615; nothing on this site is financial advice.</p>
         <div class="foot-meta">
           <span>© 2026 Weavon · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span>
           <span class="foot-right"><a class="x-link" href="https://x.com/Weavonworld" target="_blank" rel="noopener" aria-label="Weavon on X"><i data-icon="x" data-size="16"></i></a>
@@ -236,6 +247,16 @@
   </footer>
 
   <script src="icons.js"></script>
+  <script>
+    // Copy the $WEAVON contract address
+    document.querySelectorAll('.copy-ca').forEach((b) => b.addEventListener('click', async () => {
+      const ca = b.dataset.ca, label = b.querySelector('span');
+      try { await navigator.clipboard.writeText(ca); }
+      catch { const t = document.createElement('textarea'); t.value = ca; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+      label.textContent = 'Copied'; b.classList.add('done');
+      setTimeout(() => { label.textContent = 'Copy'; b.classList.remove('done'); }, 1600);
+    }));
+  </script>
   <script>
     const btn = document.querySelector('.menu-btn');
     const menu = document.querySelector('.menu');
